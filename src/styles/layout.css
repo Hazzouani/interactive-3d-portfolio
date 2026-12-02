@@ -1,0 +1,13 @@
+/* Screen layout (Design System §4): the 3D stage fills the screen; the chrome sits on top. */
+.stage { position: fixed; inset: 0; }
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+.chrome { position: fixed; inset: 0; pointer-events: none; }
+.chrome > * { pointer-events: auto; }
+
+.identity { position: absolute; left: var(--margin); top: var(--margin); }
+.identity__name { margin: 0; font-family: var(--font-serif); font-weight: 600; font-size: 20px; line-height: 26px; }
+.identity__role { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: var(--color-text-2); }
+
+.contact { position: absolute; right: var(--margin); top: var(--margin); font-size: 14px; color: var(--color-text-2); }
+.contact a { text-underline-offset: 3px; }

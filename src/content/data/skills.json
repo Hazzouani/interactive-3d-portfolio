@@ -1,0 +1,12 @@
+[
+  { "id": "blender",   "name": "Blender",                   "part": "leftArm",  "level": "comfortable", "projects": ["tidehaven"] },
+  { "id": "unity",     "name": "Unity",                     "part": "leftArm",  "level": "comfortable", "projects": ["tidehaven", "laser-puzzle"] },
+  { "id": "git",       "name": "Git / GitHub",              "part": "leftArm",  "level": "experienced", "projects": [] },
+  { "id": "ai-tools",  "name": "Claude Code, Codex, Gemini", "part": "leftArm",  "level": "experienced", "projects": [] },
+  { "id": "csharp",    "name": "C#",                        "part": "leftLeg",  "group": "languages", "level": "comfortable", "projects": ["tidehaven", "laser-puzzle"] },
+  { "id": "php",       "name": "PHP",                       "part": "leftLeg",  "group": "languages", "level": "comfortable", "projects": ["ontkoking"] },
+  { "id": "databases", "name": "MySQL, SQLite, phpMyAdmin, ERD design", "part": "leftLeg", "group": "databases", "level": "comfortable", "projects": ["ontkoking"] },
+  { "id": "html",      "name": "HTML",                      "part": "rightLeg", "level": "experienced", "projects": ["thief-thunder", "ontkoking"] },
+  { "id": "css",       "name": "CSS",                       "part": "rightLeg", "level": "experienced", "projects": ["thief-thunder", "ontkoking"] },
+  { "id": "javascript","name": "JavaScript",                "part": "rightLeg", "level": "comfortable", "projects": ["thief-thunder"] }
+]

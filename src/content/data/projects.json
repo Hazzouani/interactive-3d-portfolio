@@ -1,0 +1,6 @@
+[
+  {"id": "tidehaven", "name": "TideHaven", "order": 2, "visible": true, "period": "2025–2026", "tech": ["Unity", "C#", "Blender"], "object": "object_tidehaven", "images": [], "links": {}},
+  {"id": "laser-puzzle", "name": "Unity Laser Puzzle", "order": 3, "visible": true, "period": "2025–2026", "tech": ["Unity", "C#"], "object": "object_laserPuzzle", "images": [], "links": {}},
+  {"id": "thief-thunder", "name": "The Thief Who Stole Thunder", "order": 4, "visible": true, "period": "2025–2026", "tech": ["HTML", "CSS", "JavaScript"], "object": "object_thiefThunder", "images": [], "links": {}},
+  {"id": "ontkoking", "name": "Ontkoking", "order": 5, "visible": true, "period": "2025–2026", "tech": ["PHP", "HTML", "CSS"], "object": "object_ontkoking", "images": [], "links": {}}
+]

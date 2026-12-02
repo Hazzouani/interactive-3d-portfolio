@@ -1,0 +1,53 @@
+/* Design tokens — mirror of Design/Design System.md v2.1 (palette A, DEC-030/031).
+   The 3D scene reads its colors from these variables too, so this file is the
+   single source of truth for color in code. */
+:root {
+  /* UI */
+  --color-bg: #f3f5f8;
+  --color-floor: #e4e8ee;
+  --color-panel: #ffffff;
+  --color-raised: #edf1f6;
+  --color-line: #dce1e8;
+  --color-line-control: #7a8494;
+  --color-text: #0b0d12;
+  --color-text-2: #465061;
+  --color-text-3: #636d7c;
+  --color-accent: #1d4fe0;
+  --color-accent-hover: #1740b8;
+  --color-accent-tint: #edf2ff;
+  --color-on-accent: #ffffff;
+  --color-danger: #b42318;
+  /* Black screens */
+  --color-ink: #0b0d12;
+  --color-ink-text: #ffffff;
+  --color-ink-text-2: #9aa3b0;
+  --color-ink-accent: #5b8cff;
+  /* 3D */
+  --model-facet-base: #2a2f38;
+  --model-glass-edge: #636d7c;
+  --model-outline: #2f6bff;
+
+  /* Type */
+  --font-serif: 'Source Serif 4 Variable', Georgia, serif;
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, Menlo, monospace;
+
+  /* Spacing (4 px base) */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px;
+  --space-8: 32px; --space-12: 48px; --space-16: 64px; --space-24: 96px;
+  --margin: 32px;
+
+  /* Shape */
+  --radius-panel: 8px;
+  --radius-control: 4px;
+  --shadow-panel: 0 1px 2px rgb(11 13 18 / 0.06), 0 8px 24px rgb(11 13 18 / 0.06);
+
+  /* Motion */
+  --dur-instant: 100ms; --dur-fast: 200ms; --dur-base: 300ms; --dur-panel: 450ms;
+  --dur-explode: 800ms; --dur-camera: 900ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@media (max-width: 1023px) { :root { --margin: 24px; } }
+@media (max-width: 767px)  { :root { --margin: 16px; } }

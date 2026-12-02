@@ -1,0 +1,8 @@
+[
+  { "id": "brain",    "number": "01", "slug": "brain",     "panel": "blocks" },
+  { "id": "torso",    "number": "02", "slug": "torso",     "panel": "blocks" },
+  { "id": "leftArm",  "number": "03", "slug": "left-arm",  "panel": "skills" },
+  { "id": "rightArm", "number": "04", "slug": "right-arm", "panel": "projects" },
+  { "id": "leftLeg",  "number": "05", "slug": "left-leg",  "panel": "skills" },
+  { "id": "rightLeg", "number": "06", "slug": "right-leg", "panel": "skills" }
+]
