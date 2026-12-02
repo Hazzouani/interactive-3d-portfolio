@@ -9,6 +9,7 @@ export function readTokens(el = document.documentElement) {
   return {
     bg: get('--color-bg'), floor: get('--color-floor'), facet: get('--model-facet-base'),
     glassEdge: get('--model-glass-edge'), outline: get('--model-outline'),
+    accent: get('--color-accent'), lineControl: get('--color-line-control'),
   };
 }
 
@@ -23,6 +24,8 @@ export function createStage(container, quality) {
 
   const updaters = new Set();
   const frameListeners = new Set();
+  const resizeListeners = new Set();
+  let draw = () => renderer.render(scene, camera);
   const gpuListeners = new Set();
   let frameRequested = false;
   let last = 0;
@@ -39,12 +42,12 @@ export function createStage(container, quality) {
     // that cap the frame rate (low-power mode, hidden panes).
     if (gpuListeners.size && ++frameCount % 10 === 0 && !document.hidden) {
       const t0 = performance.now();
-      renderer.render(scene, camera);
+      draw();
       renderer.getContext().finish();
       const ms = performance.now() - t0;
       for (const fn of gpuListeners) fn(ms);
     } else {
-      renderer.render(scene, camera);
+      draw();
     }
     for (const fn of frameListeners) fn(dt);
     if (keepGoing) invalidate(); else last = 0;
@@ -58,6 +61,7 @@ export function createStage(container, quality) {
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     fitCamera(camera, w, h);
+    for (const fn of resizeListeners) fn(w, h);
     invalidate();
   };
   const observer = new ResizeObserver(resize);
@@ -68,7 +72,10 @@ export function createStage(container, quality) {
     renderer, camera, scene, keyLight, tokens, quality, invalidate,
     addUpdater(fn) { updaters.add(fn); invalidate(); },
     removeUpdater(fn) { updaters.delete(fn); },
-    onFrame(fn) { frameListeners.add(fn); },
+    onFrame(fn) { frameListeners.add(fn); return () => frameListeners.delete(fn); },
+    onResize(fn) { resizeListeners.add(fn); fn(container.clientWidth, container.clientHeight); },
+    setRenderFunction(fn) { draw = fn; invalidate(); },
+    get size() { return { width: container.clientWidth, height: container.clientHeight }; },
     onGpuSample(fn) { gpuListeners.add(fn); return () => gpuListeners.delete(fn); },
     setPixelRatio(ratio) { renderer.setPixelRatio(ratio); resize(); },
     dispose() { observer.disconnect(); renderer.dispose(); renderer.domElement.remove(); },

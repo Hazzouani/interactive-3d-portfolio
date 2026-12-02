@@ -1,60 +1,79 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { DEFAULT_VIEW } from './camera.js';
+import { DEFAULT_VIEW, setViewOffset } from './camera.js';
 import { tween, prefersReducedMotion } from '../animation/tween.js';
+import { EASE } from '../animation/easing.js';
 
 const deg = THREE.MathUtils.degToRad;
 
-/** Drag to rotate within limits (±35° around, ±10° up/down), scroll or pinch to
- *  zoom between 0.85× and 1.3×, no panning. After 6 s without input the camera
- *  eases back to the front view (User Flow §4). */
+/** Orbit within limits around the current "home" view: ±35° around, ±10° up
+ *  and down, zoom 0.85×–1.3×, no panning. After 6 s without input the camera
+ *  eases back to home. setView() moves home (overview, a focused part, …). */
 export function createControls(stage, { idleReturnMs = 6000 } = {}) {
   const { camera, renderer } = stage;
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.copy(DEFAULT_VIEW.target);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.enablePan = false;
   controls.rotateSpeed = 0.6;
-  const distance = DEFAULT_VIEW.position.distanceTo(DEFAULT_VIEW.target);
-  controls.minDistance = distance / 1.3;
-  controls.maxDistance = distance / 0.85;
-  controls.minAzimuthAngle = deg(-35);
-  controls.maxAzimuthAngle = deg(35);
-  controls.update();
-  const polar = controls.getPolarAngle();
-  controls.minPolarAngle = polar - deg(10);
-  controls.maxPolarAngle = polar + deg(10);
-
   controls.addEventListener('change', stage.invalidate);
-  stage.addUpdater(() => controls.update()); // keeps frames coming while damping settles
+  stage.addUpdater(() => controls.enabled && controls.update());
 
+  let home = { position: DEFAULT_VIEW.position.clone(), target: DEFAULT_VIEW.target.clone(), offsetPx: 0 };
+  let moving = null;
   let idleTimer = 0;
-  let returning = null;
-  // Throw away leftover drag momentum. When a drag hits the rotation limit, the
-  // damping keeps a frozen "spin" that would otherwise push the camera back out.
+
+  // Throw away leftover drag momentum (see BUG-002).
   const stopMomentum = () => { controls.enableDamping = false; controls.update(); controls.enableDamping = true; };
 
-  const reset = ({ animate = !prefersReducedMotion() } = {}) => {
-    returning?.cancel();
-    stopMomentum();
-    const from = camera.position.clone();
-    const to = DEFAULT_VIEW.position.clone();
-    if (!animate || from.distanceTo(to) < 1e-3) {
-      camera.position.copy(to); controls.update(); stage.invalidate(); return Promise.resolve();
-    }
-    returning = tween(stage, {
-      duration: 1200,
-      onUpdate: (k) => { camera.position.lerpVectors(from, to, k); },
-      onDone: stopMomentum,
-    });
-    return returning.done;
+  const applyLimits = (view) => {
+    const offset = view.position.clone().sub(view.target);
+    const spherical = new THREE.Spherical().setFromVector3(offset);
+    const d = spherical.radius;
+    controls.minDistance = d / 1.3;
+    controls.maxDistance = d / 0.85;
+    controls.minAzimuthAngle = spherical.theta - deg(35);
+    controls.maxAzimuthAngle = spherical.theta + deg(35);
+    controls.minPolarAngle = Math.max(0.05, spherical.phi - deg(10));
+    controls.maxPolarAngle = Math.min(Math.PI - 0.05, spherical.phi + deg(10));
   };
-  controls.addEventListener('start', () => { clearTimeout(idleTimer); returning?.cancel(); });
+
+  /** Moves the camera (and its look-at target and panel offset) to a view. */
+  const goTo = (view, { duration = 900, ease = EASE.inOut } = {}) => {
+    moving?.cancel();
+    clearTimeout(idleTimer);
+    stopMomentum();
+    const from = { position: camera.position.clone(), target: controls.target.clone(), offsetPx: camera.userData.offsetPx ?? 0 };
+    controls.enabled = false;
+    // Open the limits while moving; set the real ones when we arrive.
+    Object.assign(controls, { minDistance: 0, maxDistance: Infinity, minAzimuthAngle: -Infinity, maxAzimuthAngle: Infinity, minPolarAngle: 0, maxPolarAngle: Math.PI });
+    const finish = () => { applyLimits(view); controls.enabled = true; controls.update(); stopMomentum(); stage.invalidate(); };
+    moving = tween(stage, {
+      duration: prefersReducedMotion() ? 0 : duration,
+      ease,
+      onUpdate: (k) => {
+        camera.position.lerpVectors(from.position, view.position, k);
+        controls.target.lerpVectors(from.target, view.target, k);
+        camera.lookAt(controls.target);
+        setViewOffset(camera, from.offsetPx + ((view.offsetPx ?? 0) - from.offsetPx) * k);
+      },
+      onDone: finish,
+    });
+    return moving.done;
+  };
+
+  const setView = (view, options) => { home = view; return goTo(view, options); };
+  const reset = (options) => goTo(home, { duration: 1200, ...options });
+
+  controls.addEventListener('start', () => { clearTimeout(idleTimer); moving?.cancel(); controls.enabled = true; });
   controls.addEventListener('end', () => {
     clearTimeout(idleTimer);
     idleTimer = setTimeout(() => reset(), idleReturnMs);
   });
 
-  return { controls, reset, dispose: () => { clearTimeout(idleTimer); controls.dispose(); } };
+  controls.target.copy(home.target);
+  applyLimits(home);
+  controls.update();
+
+  return { controls, setView, reset, getHome: () => home, dispose: () => { clearTimeout(idleTimer); controls.dispose(); } };
 }

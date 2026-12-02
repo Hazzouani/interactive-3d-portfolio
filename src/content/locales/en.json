@@ -9,7 +9,11 @@
   },
   "a11y": {
     "skip": "Skip to sections",
-    "stage": "Interactive 3D figure. Each body part opens a section of the portfolio. Use the section list to navigate without the 3D view."
+    "stage": "Interactive 3D figure. Each body part opens a section of the portfolio. Use the section list to navigate without the 3D view.",
+    "opened": "{label} — {title} opened",
+    "overview": "Back to the overview",
+    "exploded": "All six parts pulled apart. Press 1 to 6 to open one.",
+    "project": "{name} opened"
   },
   "parts": {
     "brain": {
@@ -111,5 +115,10 @@
   },
   "model": {
     "temporary": "Temporary mannequin — the final figure is being modeled"
+  },
+  "hints": {
+    "explode": "Click a part to open it · E or Esc to reassemble",
+    "open": "Open",
+    "brainLoading": "brain {p}%"
   }
 }

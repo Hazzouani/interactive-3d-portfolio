@@ -22,8 +22,14 @@ export function cubicBezier(x1, y1, x2, y2) {
   return (x) => (x <= 0 ? 0 : x >= 1 ? 1 : sampleY(solveT(x)));
 }
 
+/** "Lock": eases in, overshoots by ~1.5% and settles, like a part clicking into its socket. */
+export function backOut(s = 0.6) {
+  return (t) => { const u = t - 1; return 1 + (s + 1) * u * u * u + s * u * u; };
+}
+
 export const EASE = Object.freeze({
   out: cubicBezier(0.16, 1, 0.3, 1),
   inOut: cubicBezier(0.65, 0, 0.35, 1),
+  lock: backOut(0.6),
   linear: (t) => t,
 });

@@ -1,0 +1,161 @@
+import * as THREE from 'three';
+import { PART_IDS } from '../model/parts.js';
+import { getPart, getProject, t } from '../content/index.js';
+import { createPoses } from './poses.js';
+import { createAssembly } from './assembly.js';
+import { createCallouts } from './callouts.js';
+import { computeView } from './focus.js';
+import { createHatch } from './hatch.js';
+import { createProjectObjects } from './objects.js';
+import { createPicker } from './picker.js';
+import { createAnnouncer } from '../ui/announcer.js';
+
+const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k] ?? '');
+
+/** Wires the interaction state to the 3D scene (Phase 6). The store is the
+ *  only thing that decides; everything here just follows it. */
+export function createInteraction({ stage, registry, store, camera, outline, doc = document }) {
+  const poses = createPoses(stage, registry);
+  const assembly = createAssembly(stage, registry);
+  const callouts = createCallouts(stage, doc);
+  const announce = createAnnouncer(doc);
+  let brainProgress = null;
+  const hatch = createHatch(stage, registry, { onProgress: (p) => { brainProgress = p < 1 ? p : null; render(store.get()); } });
+
+  // Where each part's center is now, and where it ends up when selected.
+  const restCenters = new Map();
+  for (const [id, part] of registry.parts) {
+    const box = new THREE.Box3().setFromObject(part.object);
+    restCenters.set(id, part.object.worldToLocal(box.getCenter(new THREE.Vector3())));
+  }
+  const FALLBACK_CENTER = new THREE.Vector3(0, 1, 0);
+  const currentCenter = (id) => {
+    const part = registry.parts.get(id);
+    return part ? part.object.localToWorld(restCenters.get(id).clone()) : FALLBACK_CENTER.clone();
+  };
+  const selectedCenter = (id) => {
+    const part = registry.parts.get(id);
+    const exploded = poses.explodedPosition(id);
+    const parentWorld = part.object.parent.matrixWorld;
+    const local = restCenters.get(id).clone().applyQuaternion(part.rest.quaternion).multiply(part.rest.scale);
+    return exploded ? exploded.clone().add(local).applyMatrix4(parentWorld) : currentCenter(id);
+  };
+  const centers = Object.fromEntries([...registry.parts.keys()].map((id) => [id, () => selectedCenter(id)]));
+
+  const objects = createProjectObjects(stage, {
+    tokens: stage.tokens,
+    handPosition: () => {
+      const arm = registry.parts.get('rightArm');
+      const box = new THREE.Box3().setFromObject(arm.object);
+      const offset = poses.explodedPosition('rightArm').sub(arm.object.position);
+      return new THREE.Vector3((box.min.x + box.max.x) / 2, box.min.y + 0.04, (box.min.z + box.max.z) / 2).add(offset);
+    },
+  });
+
+  const meshesOf = (id) => {
+    const out = [];
+    const add = (o) => o?.traverse((m) => m.isMesh && out.push(m));
+    add(registry.parts.get(id)?.object);
+    if (id === 'brain' && !hatch.isOpen) registry.shell.forEach(add);
+    return out;
+  };
+
+  let touchPreview = false;
+  const calloutFor = (id, extra = {}) => {
+    if (!registry.parts.has(id)) return null; // a part missing from the model has no callout
+    const part = getPart(id);
+    return { key: id, anchor: () => currentCenter(id), number: part.number, name: t(`parts.${id}.label`), ...extra };
+  };
+
+  let lastFocusKey = '';
+  function render(state, prev) {
+    poses.apply(state);
+
+    // Outline: what the pointer is on, plus what is selected.
+    const outlined = new Set();
+    if (state.hovered) outlined.add(state.hovered);
+    if (state.mode === 'selected') outlined.add(state.selected);
+    const meshes = [...outlined].flatMap(meshesOf);
+    if (state.project) meshes.push(...objects.meshesOf(state.project));
+    if (hoveredProject) meshes.push(...objects.meshesOf(hoveredProject));
+    outline.set(meshes);
+
+    // Callouts.
+    let list = [];
+    if (state.mode === 'exploded') list = PART_IDS.filter((id) => registry.parts.has(id)).map((id) => calloutFor(id));
+    else {
+      if (state.mode === 'selected') list.push(calloutFor(state.selected, state.selected === 'brain' && brainProgress != null ? { name: fill(t('hints.brainLoading'), { p: Math.round(brainProgress * 100) }) } : {}));
+      if (state.hovered && state.hovered !== state.selected) {
+        list.push(calloutFor(state.hovered, touchPreview ? { chip: t('hints.open'), onChip: () => store.dispatch({ type: 'select', part: state.hovered, force: true }) } : {}));
+      }
+    }
+    if (state.selected === 'rightArm' && (state.project || hoveredProject)) {
+      const id = hoveredProject ?? state.project;
+      list.push({ key: `project:${id}`, anchor: () => objects.anchorOf(id) ?? currentCenter('rightArm'), name: getProject(id)?.name ?? id, side: -1 });
+    }
+    callouts.set(list.filter(Boolean));
+
+    // Assembly line and readout for the selected arm or leg.
+    if (state.mode === 'selected') assembly.show(state.selected); else assembly.hide();
+    callouts.setReadout(state.mode === 'selected' ? assembly.readout : null);
+
+    hatch.set(state.mode === 'selected' && state.selected === 'brain');
+    if (state.mode === 'selected' && state.selected === 'rightArm') objects.show(state.project, hoveredProject);
+    else objects.hide();
+
+    // Camera: only when the focus changes (not on hover).
+    const focusKey = `${state.mode}:${state.selected}`;
+    if (focusKey !== lastFocusKey) {
+      lastFocusKey = focusKey;
+      camera.setView(computeView(state, centers, stage.size.width));
+    }
+
+    doc.body.classList.toggle('is-exploded', state.mode === 'exploded');
+    stage.renderer.domElement.style.cursor = state.hovered || hoveredProject ? 'pointer' : '';
+
+    if (prev && (prev.mode !== state.mode || prev.selected !== state.selected || prev.project !== state.project)) {
+      if (state.project) announce(fill(t('a11y.project'), { name: getProject(state.project)?.name ?? '' }));
+      else if (state.mode === 'selected') announce(fill(t('a11y.opened'), { label: t(`parts.${state.selected}.label`), title: t(`parts.${state.selected}.title`) }));
+      else if (state.mode === 'exploded') announce(t('a11y.exploded'));
+      else announce(t('a11y.overview'));
+    }
+  }
+
+  let hoveredProject = null;
+  createPicker(stage, () => [registry.root, objects.group], {
+    onHover(hit) {
+      const project = hit?.project ?? null;
+      if (project !== hoveredProject) { hoveredProject = project; render(store.get()); }
+      touchPreview = false;
+      store.dispatch({ type: 'hover', part: hit?.part ?? null });
+    },
+    onTap(hit, pointerType) {
+      const state = store.get();
+      if (hit?.project) { store.dispatch({ type: 'openProject', project: hit.project }); return; }
+      if (pointerType !== 'touch') {
+        if (hit?.part) store.dispatch({ type: 'select', part: hit.part });
+        return;
+      }
+      // Touch (REQ-036): first tap previews, second tap (or "Open") selects.
+      if (!hit?.part) {
+        if (state.hovered) { touchPreview = false; store.dispatch({ type: 'hover', part: null }); }
+        else if (state.mode !== 'overview') store.dispatch({ type: 'back' });
+        return;
+      }
+      if (state.mode === 'exploded' || state.hovered === hit.part || state.selected === hit.part) {
+        touchPreview = false;
+        store.dispatch({ type: 'hover', part: null });
+        store.dispatch({ type: 'select', part: hit.part });
+      } else {
+        touchPreview = true;
+        store.dispatch({ type: 'hover', part: hit.part });
+        render(store.get());
+      }
+    },
+  });
+
+  store.subscribe(render);
+  stage.onResize(() => { lastFocusKey = ''; render(store.get()); });
+  render(store.get());
+  return { poses, hatch, objects, render };
+}
