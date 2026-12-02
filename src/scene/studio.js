@@ -3,12 +3,13 @@ import * as THREE from 'three';
 /** The white studio (Design System §5): background, lights, and a round floor
  *  that fades into the background. Colors come from the CSS tokens. */
 export function createStudio(tokens) {
+  // Returns the scene plus the key light (the shadow caster in high quality).
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(tokens.bg);
 
   scene.add(new THREE.HemisphereLight(0xffffff, new THREE.Color(tokens.floor), 1.1));
   const key = new THREE.DirectionalLight(0xffffff, 2.4); // top-left key
-  key.position.set(-2.5, 4.5, 3);
+  key.position.set(-2, 7, 3);
   scene.add(key);
   const fill = new THREE.DirectionalLight(0xffffff, 0.6); // soft front fill
   fill.position.set(0.5, 1.5, 5);
@@ -18,7 +19,7 @@ export function createStudio(tokens) {
   scene.add(rim);
 
   scene.add(createFloor(tokens));
-  return scene;
+  return { scene, keyLight: key };
 }
 
 function createFloor(tokens) {
@@ -40,6 +41,7 @@ function createFloor(tokens) {
     new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }),
   );
   floor.name = 'floor';
+  floor.raycast = () => {}; // the floor is never a click target
   floor.rotation.x = -Math.PI / 2;
   return floor;
 }

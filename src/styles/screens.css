@@ -1,0 +1,37 @@
+/* Loading screen (black ink, Design System §2 "Black screens") */
+.loading {
+  position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: var(--space-2);
+  background: var(--color-ink); color: var(--color-ink-text);
+  transition: opacity var(--dur-panel) var(--ease-in-out);
+}
+.loading.is-done { opacity: 0; pointer-events: none; }
+.loading__counter { margin: 0; font-family: var(--font-mono); font-size: 56px; line-height: 1; font-variant-numeric: tabular-nums; }
+.loading__label { margin: 0; font-size: 14px; color: var(--color-ink-text-2); }
+.loading__bar { position: fixed; left: 0; right: 0; bottom: 0; height: 2px; background: rgb(255 255 255 / 0.12); }
+.loading__bar span { display: block; height: 100%; background: var(--color-ink-accent); transform-origin: left; transform: scaleX(0); transition: transform 150ms linear; }
+
+/* Fallback (no WebGL / model failed) */
+.is-fallback .stage { display: none; }
+.fallback {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5;
+  width: min(480px, calc(100vw - 2 * var(--margin))); padding: var(--space-8);
+  background: var(--color-panel); border-radius: var(--radius-panel); box-shadow: var(--shadow-panel);
+}
+.fallback__title { margin: 0 0 var(--space-3); font-family: var(--font-serif); font-weight: 600; font-size: 28px; line-height: 34px; }
+.fallback__text { margin: 0 0 var(--space-4); color: var(--color-text-2); }
+.fallback__contact { margin: 0 0 var(--space-6); }
+
+.button {
+  font: 500 14px/20px var(--font-sans); color: var(--color-text); background: transparent;
+  border: 1px solid var(--color-line-control); border-radius: var(--radius-control);
+  padding: var(--space-2) var(--space-4); min-height: 36px; cursor: pointer;
+}
+.button:hover { border-color: var(--color-accent); color: var(--color-accent); }
+
+/* Temporary mannequin badge */
+.badge {
+  position: absolute; left: 50%; bottom: var(--margin); transform: translateX(-50%); margin: 0;
+  font-size: 13px; line-height: 18px; color: var(--color-text-3); background: var(--color-panel);
+  border: 1px solid var(--color-line); border-radius: var(--radius-control); padding: 2px var(--space-2);
+  pointer-events: none; text-align: center; max-width: calc(100vw - 2 * var(--margin));
+}

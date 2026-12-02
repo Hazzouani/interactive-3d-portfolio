@@ -1,26 +1,115 @@
 {
-  "identity": { "role": "Student Software Development" },
-  "contact": { "label": "Contact", "email": "email", "github": "GitHub" },
-  "a11y": { "skip": "Skip to sections", "stage": "Interactive 3D figure. Each body part opens a section of the portfolio. Use the section list to navigate without the 3D view." },
+  "identity": {
+    "role": "Student Software Development"
+  },
+  "contact": {
+    "label": "Contact",
+    "email": "email",
+    "github": "GitHub"
+  },
+  "a11y": {
+    "skip": "Skip to sections",
+    "stage": "Interactive 3D figure. Each body part opens a section of the portfolio. Use the section list to navigate without the 3D view."
+  },
   "parts": {
-    "brain":    { "label": "Brain",     "theme": "about",      "title": "About",                      "intro": "", "blocks": [] },
-    "torso":    { "label": "Torso",     "theme": "foundation", "title": "Foundation and development", "intro": "", "blocks": [] },
-    "leftArm":  { "label": "Left arm",  "theme": "tools",      "title": "Tools and skills",           "intro": "Pick a tool to see what the level means and where I used it." },
-    "rightArm": { "label": "Right arm", "theme": "projects",   "title": "Projects and creativity",    "intro": "" },
-    "leftLeg":  { "label": "Left leg",  "theme": "back-end",   "title": "Back-end development",       "intro": "", "groups": { "languages": "Languages", "databases": "Databases" } },
-    "rightLeg": { "label": "Right leg", "theme": "front-end",  "title": "Front-end development",      "intro": "" }
+    "brain": {
+      "label": "Brain",
+      "theme": "about",
+      "title": "About",
+      "intro": "",
+      "blocks": []
+    },
+    "torso": {
+      "label": "Torso",
+      "theme": "foundation",
+      "title": "Foundation and development",
+      "intro": "",
+      "blocks": []
+    },
+    "leftArm": {
+      "label": "Left arm",
+      "theme": "tools",
+      "title": "Tools and skills",
+      "intro": "Pick a tool to see what the level means and where I used it."
+    },
+    "rightArm": {
+      "label": "Right arm",
+      "theme": "projects",
+      "title": "Projects and creativity",
+      "intro": ""
+    },
+    "leftLeg": {
+      "label": "Left leg",
+      "theme": "back-end",
+      "title": "Back-end development",
+      "intro": "",
+      "groups": {
+        "languages": "Languages",
+        "databases": "Databases"
+      }
+    },
+    "rightLeg": {
+      "label": "Right leg",
+      "theme": "front-end",
+      "title": "Front-end development",
+      "intro": ""
+    }
   },
   "levels": {
-    "learning":    { "name": "Learning",    "meaning": "I've used it in a project and I'm still building confidence." },
-    "comfortable": { "name": "Comfortable", "meaning": "I can build a feature with it on my own." },
-    "experienced": { "name": "Experienced", "meaning": "I use it all the time and could help someone else get started." }
+    "learning": {
+      "name": "Learning",
+      "meaning": "I've used it in a project and I'm still building confidence."
+    },
+    "comfortable": {
+      "name": "Comfortable",
+      "meaning": "I can build a feature with it on my own."
+    },
+    "experienced": {
+      "name": "Experienced",
+      "meaning": "I use it all the time and could help someone else get started."
+    }
   },
-  "skills": { "tableHeader": "Tool", "usedIn": "Used in:" },
+  "skills": {
+    "tableHeader": "Tool",
+    "usedIn": "Used in:"
+  },
   "projects": {
-    "tidehaven":     { "line": "A Unity fishing game with NPC shops, 7 animated Blender rods and sailable boats, built as a team", "role": "Lead developer (team project)" },
-    "laser-puzzle":  { "line": "A puzzle game where you rotate mirrors to bounce a laser to its target, with custom C# reflection logic", "role": "Lead developer" },
-    "thief-thunder": { "line": "An interactive storybook website for an original myth about Kavu, a fox spirit who steals the storm", "role": "Lead developer" },
-    "ontkoking":     { "line": "A PHP recipe site built as a team project", "role": "Add-recipe page and database design (ERD)" }
+    "tidehaven": {
+      "line": "A Unity fishing game with NPC shops, 7 animated Blender rods and sailable boats, built as a team",
+      "role": "Lead developer (team project)"
+    },
+    "laser-puzzle": {
+      "line": "A puzzle game where you rotate mirrors to bounce a laser to its target, with custom C# reflection logic",
+      "role": "Lead developer"
+    },
+    "thief-thunder": {
+      "line": "An interactive storybook website for an original myth about Kavu, a fox spirit who steals the storm",
+      "role": "Lead developer"
+    },
+    "ontkoking": {
+      "line": "A PHP recipe site built as a team project",
+      "role": "Add-recipe page and database design (ERD)"
+    }
   },
-  "fields": { "role": "Role", "tech": "Technologies", "period": "Period", "challenges": "Challenges", "learned": "What I learned", "github": "GitHub", "demo": "Live demo" }
+  "fields": {
+    "role": "Role",
+    "tech": "Technologies",
+    "period": "Period",
+    "challenges": "Challenges",
+    "learned": "What I learned",
+    "github": "GitHub",
+    "demo": "Live demo"
+  },
+  "loading": {
+    "label": "Assembling",
+    "progress": "Loading the 3D figure"
+  },
+  "fallback": {
+    "title": "The 3D view couldn't load",
+    "text": "Your browser or device couldn't start the 3D figure. You can still contact me, or try again.",
+    "retry": "Try again"
+  },
+  "model": {
+    "temporary": "Temporary mannequin — the final figure is being modeled"
+  }
 }

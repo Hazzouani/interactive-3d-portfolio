@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 
-/** WebGL renderer sized to its container. Pixel ratio is capped at 2 (quality
- *  levels in Phase 5 lower it further on weak devices). */
-export function createRenderer(container) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+/** WebGL renderer sized to its container. The pixel ratio is capped by the
+ *  quality level (2 on capable devices, 1 on weak ones). */
+export function createRenderer(container, quality) {
+  const renderer = new THREE.WebGLRenderer({ antialias: quality.name === 'high', powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, quality.maxPixelRatio));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   container.appendChild(renderer.domElement);
