@@ -111,7 +111,7 @@ async function start() {
     document.body.classList.remove('is-entering');
     for (const el of page) el.inert = false;
     createHints(store);
-    createIdleMotion(stage, model, store);
+    createIdleMotion(stage, model, store, { zoomedIn: camera.zoomedIn });
     createCursorLight(stage);
   };
   if (deepLink) {

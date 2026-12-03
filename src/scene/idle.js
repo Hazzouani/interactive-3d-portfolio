@@ -44,11 +44,12 @@ export const idleOffset = (t, amplitude = IDLE_AMPLITUDE, period = IDLE_PERIOD_M
  *  it turns slowly like a turntable. It moves the model as a whole, never single
  *  parts, so it can't fight the pose system, and picking keeps working because
  *  raycasts use the current position. Input or a hover holds the turn where it
- *  is; opening a part and five minutes without input turn the figure back to
+ *  is, and so does zooming in close (reading the serial plate stays still);
+ *  opening a part and five minutes without input turn the figure back to
  *  the front. Nothing moves while the tab is hidden. Dragging left or right in
  *  the overview turns the figure all the way round, with a little momentum
  *  (DEC-057); under reduced motion it never turns by itself and doesn't coast. */
-export function createIdleMotion(stage, model, store, { doc = document, dom = stage.renderer?.domElement } = {}) {
+export function createIdleMotion(stage, model, store, { doc = document, dom = stage.renderer?.domElement, zoomedIn = () => false } = {}) {
   const base = model.position.y;
   let t = 0;
   let turn = { angle: 0, velocity: 0 };
@@ -59,7 +60,7 @@ export function createIdleMotion(stage, model, store, { doc = document, dom = st
 
   const wanted = () => {
     const s = store.get();
-    return s.mode === 'overview' && !s.hovered && !doc.hidden && !prefersReducedMotion() && performance.now() - lastInput < IDLE_TIMEOUT_MS;
+    return s.mode === 'overview' && !s.hovered && !zoomedIn() && !doc.hidden && !prefersReducedMotion() && performance.now() - lastInput < IDLE_TIMEOUT_MS;
   };
 
   const spinMode = () => {
@@ -67,7 +68,7 @@ export function createIdleMotion(stage, model, store, { doc = document, dom = st
     if (s.mode !== 'overview') return 'front';
     const quiet = performance.now() - lastInput;
     if (quiet >= IDLE_TIMEOUT_MS) return 'front';
-    if (drag || doc.hidden || s.hovered || prefersReducedMotion() || quiet < SPIN_DELAY_MS) return 'hold';
+    if (drag || doc.hidden || s.hovered || zoomedIn() || prefersReducedMotion() || quiet < SPIN_DELAY_MS) return 'hold';
     return 'spin';
   };
 

@@ -6,10 +6,43 @@ import { EASE } from '../animation/easing.js';
 
 const deg = THREE.MathUtils.degToRad;
 
+/** How far the camera may zoom in. With a part open: 1.3×, towards the centre.
+ *  In the overview: 7×, towards the cursor, so visitors can read the serial
+ *  plate on the back (REQ-070, DEC-061). */
+export const ZOOM_IN = Object.freeze({ part: 1.3, overview: 7 });
+export const IDLE_RETURN_MS = 6000;
+/** Reading up close gets more time before the camera flies back. */
+export const CLOSE_RETURN_MS = 20000;
+
+/**
+ * Distance limits for a view.
+ * @param {number} d distance from the camera to its target in that view
+ * @param {boolean} overview whether the view is the overview
+ * @returns {{ min: number, max: number, toCursor: boolean }}
+ */
+export const zoomLimits = (d, overview) => ({ min: d / (overview ? ZOOM_IN.overview : ZOOM_IN.part), max: d / 0.85, toCursor: overview });
+
+/**
+ * Whether the camera is closer than a part view would ever allow.
+ * @param {number} distance current distance to the target
+ * @param {number} homeDistance the home view's distance
+ * @returns {boolean}
+ */
+export const isClose = (distance, homeDistance) => distance < homeDistance / ZOOM_IN.part - 1e-6;
+
+/**
+ * How long the camera waits without input before flying back home.
+ * @param {number} distance current distance to the target
+ * @param {number} homeDistance the home view's distance
+ * @returns {number} milliseconds
+ */
+export const returnDelay = (distance, homeDistance) => (isClose(distance, homeDistance) ? CLOSE_RETURN_MS : IDLE_RETURN_MS);
+
 /** Orbit within limits around the current "home" view: ±35° around, ±10° up
- *  and down, zoom 0.85×–1.3×, no panning. After 6 s without input the camera
+ *  and down, zoom 0.85×–1.3× (7× towards the cursor in the overview), no
+ *  panning. After 6 s without input (20 s when zoomed in close) the camera
  *  eases back to home. setView() moves home (overview, a focused part, …). */
-export function createControls(stage, { idleReturnMs = 6000 } = {}) {
+export function createControls(stage) {
   const { camera, renderer } = stage;
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -21,8 +54,8 @@ export function createControls(stage, { idleReturnMs = 6000 } = {}) {
 
   let home = { position: DEFAULT_VIEW.position.clone(), target: DEFAULT_VIEW.target.clone(), offsetPx: 0, offsetPy: 0 };
   // In the overview a sideways drag turns the figure itself (DEC-057), so the
-  // camera only moves up and down and zooms there.
-  let lockAzimuth = false;
+  // camera only moves up and down and zooms there (closer, towards the cursor).
+  let overview = false;
   let moving = null;
   let idleTimer = 0;
 
@@ -32,11 +65,12 @@ export function createControls(stage, { idleReturnMs = 6000 } = {}) {
   const applyLimits = (view) => {
     const offset = view.position.clone().sub(view.target);
     const spherical = new THREE.Spherical().setFromVector3(offset);
-    const d = spherical.radius;
-    controls.minDistance = d / 1.3;
-    controls.maxDistance = d / 0.85;
-    controls.minAzimuthAngle = spherical.theta - (lockAzimuth ? 0 : deg(35));
-    controls.maxAzimuthAngle = spherical.theta + (lockAzimuth ? 0 : deg(35));
+    const zoom = zoomLimits(spherical.radius, overview);
+    controls.minDistance = zoom.min;
+    controls.maxDistance = zoom.max;
+    controls.zoomToCursor = zoom.toCursor;
+    controls.minAzimuthAngle = spherical.theta - (overview ? 0 : deg(35));
+    controls.maxAzimuthAngle = spherical.theta + (overview ? 0 : deg(35));
     controls.minPolarAngle = Math.max(0.05, spherical.phi - deg(10));
     controls.maxPolarAngle = Math.min(Math.PI - 0.05, spherical.phi + deg(10));
   };
@@ -93,18 +127,23 @@ export function createControls(stage, { idleReturnMs = 6000 } = {}) {
   controls.addEventListener('start', () => { clearTimeout(idleTimer); moving?.cancel(); controls.enabled = true; });
   controls.addEventListener('end', () => {
     clearTimeout(idleTimer);
-    idleTimer = setTimeout(() => reset(), idleReturnMs);
+    idleTimer = setTimeout(() => reset(), returnDelay(camera.position.distanceTo(controls.target), homeDistance()));
   });
 
   controls.target.copy(home.target);
   applyLimits(home);
   controls.update();
 
-  const setAzimuthLock = (on) => {
-    if (lockAzimuth === on) return;
-    lockAzimuth = on;
+  /** Overview rules: no sideways orbit (the figure turns instead) and close zoom. */
+  const setOverview = (on) => {
+    if (overview === on) return;
+    overview = on;
     if (controls.enabled && !moving?.active) applyLimits(home);
   };
 
-  return { controls, setView, reset, setAzimuthLock, getHome: () => home, dispose: () => { clearTimeout(idleTimer); controls.dispose(); } };
+  const homeDistance = () => home.position.distanceTo(home.target);
+  /** True while the visitor has zoomed in past a part view's limit (reading the plate). */
+  const zoomedIn = () => !moving?.active && isClose(camera.position.distanceTo(controls.target), homeDistance());
+
+  return { controls, setView, reset, setOverview, zoomedIn, getHome: () => home, dispose: () => { clearTimeout(idleTimer); controls.dispose(); } };
 }
