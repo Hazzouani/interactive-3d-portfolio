@@ -16,7 +16,8 @@
     "project": "{name} opened",
     "navItem": "{number} {label} — {title}",
     "skill": "{name}, {level}",
-    "panelNav": "More sections"
+    "panelNav": "More sections",
+    "newTab": "(opens in a new tab)"
   },
   "nav": {
     "label": "Sections"

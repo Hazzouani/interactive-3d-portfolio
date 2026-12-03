@@ -18,11 +18,23 @@ export function renderChrome(doc = document) {
   email.href = `mailto:${site.contact.email}`;
   const github = el(doc, 'a', null, t('contact.github'));
   github.href = site.contact.github;
+  // External sites open in a new tab, so leaving doesn't end the visit (DEC-044).
+  github.target = '_blank';
   github.rel = 'noopener';
+  github.append(el(doc, 'span', 'visually-hidden', ` ${t('a11y.newTab')}`));
   contact.replaceChildren(email, doc.createTextNode(' · '), github);
 
   for (const node of doc.querySelectorAll('[data-text]')) node.textContent = t(node.dataset.text);
   doc.getElementById('stage').setAttribute('aria-label', t('a11y.stage'));
+
+  // The skip link moves focus to the section list without changing the address:
+  // "#sections" isn't a state, so the router closed an open panel (BUG-008).
+  doc.querySelector('.skip-link')?.addEventListener('click', (e) => {
+    const target = doc.getElementById('sections');
+    if (!target) return;
+    e.preventDefault();
+    target.focus();
+  });
 
   return { nav: renderNav(doc) };
 }

@@ -167,10 +167,17 @@ export function createLoadingScreen({ doc = document, onChoose2D, slowAfter = 12
     window.addEventListener('keydown', onKey, true);
     stopListening = () => window.removeEventListener('keydown', onKey, true);
     // Focus Enter once it has faded in (a hidden button can't take focus), unless
-    // the visitor has already moved focus somewhere.
-    setTimeout(() => {
-      if (!entered && (doc.activeElement === doc.body || !doc.activeElement)) enterButton.focus({ preventScroll: true });
-    }, 250);
+    // the visitor has already moved focus somewhere. On a slow device the fade can
+    // start late, so keep trying for a moment instead of trying once (BUG-011).
+    let tries = 0;
+    const focusEnter = () => {
+      if (entered || removed) return;
+      const active = doc.activeElement;
+      if (active === enterButton || (active && active !== doc.body)) return;
+      enterButton.focus({ preventScroll: true });
+      if (doc.activeElement !== enterButton && ++tries < 12) setTimeout(focusEnter, 150);
+    };
+    setTimeout(focusEnter, 250);
   };
 
   return {

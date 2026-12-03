@@ -45,6 +45,7 @@ export function createOutline(stage, { widthPx = 2.5 } = {}) {
       merged.computeVertexNormals();
       hull = new THREE.Mesh(merged, material);
       hull.name = `${mesh.name}_outline`;
+      hull.userData.isOutline = true;
       hull.raycast = () => {};
       hull.visible = false;
       hull.renderOrder = -1;
@@ -63,8 +64,11 @@ export function createOutline(stage, { widthPx = 2.5 } = {}) {
   return {
     set(meshes) {
       for (const m of current) hulls.get(m) && (hulls.get(m).visible = false);
-      current = meshes;
-      for (const m of meshes) hullOf(m).visible = true;
+      // A hull is a child of its mesh, so callers that collect "every mesh under
+      // the part" also pass the hulls. Outlining those created a hull of the hull
+      // on every hover and selection: more memory and draw calls each time (BUG-007).
+      current = meshes.filter((m) => !m.userData.isOutline);
+      for (const m of current) hullOf(m).visible = true;
       stage.invalidate();
     },
     material,

@@ -50,7 +50,7 @@ export function renderProjectDetail(id, { headingLevel = 2 } = {}) {
     long.map((f) => h('section', { class: 'project-detail__section' },
       h(`h${headingLevel}`, { class: 'project-detail__heading', text: f.label }),
       h('p', { class: 'project-detail__text', text: f.value }))),
-    links.length ? h('p', { class: 'project-detail__links' }, links.map((f) => h('a', { class: 'button button--link', href: f.value, rel: 'noopener' }, f.label, icon('external', 14)))) : null,
+    links.length ? h('p', { class: 'project-detail__links' }, links.map((f) => h('a', { class: 'button button--link', href: f.value, target: '_blank', rel: 'noopener' }, f.label, h('span', { class: 'visually-hidden', text: ` ${t('a11y.newTab')}` }), icon('external', 14)))) : null,
     images.length ? h('div', { class: 'project-detail__images' }, images.map((img) => h('img', { src: img.src, alt: img.alt, loading: 'lazy', decoding: 'async' }))) : null,
   );
 }

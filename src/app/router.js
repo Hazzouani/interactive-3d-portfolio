@@ -27,6 +27,10 @@ export function connectRouter(store, win = window) {
     applying = true;
     store.dispatch({ type: 'set', state: hashToState(win.location.hash) });
     applying = false;
+    // A broken link (#nope, #right-arm/not-a-project) falls back to the nearest
+    // state; show that state's address instead of the broken one (BUG-009).
+    const hash = stateToHash(store.get());
+    if (hash !== win.location.hash) win.history.replaceState(null, '', hash || win.location.pathname + win.location.search);
   };
   win.addEventListener('hashchange', fromHash);
   store.subscribe((state) => {

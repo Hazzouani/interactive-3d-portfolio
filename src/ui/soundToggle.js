@@ -14,6 +14,10 @@ export function createSoundToggle(sound, doc = document) {
   button.addEventListener('click', () => sound.setEnabled(!sound.enabled));
   sound.onChange(sync);
   sync(sound.enabled);
-  doc.querySelector('.chrome').append(button);
+  // Right after the contact links it sits under, so Tab reaches it there too, not
+  // last on the page (T10.6). Its position on screen comes from the CSS.
+  const contact = doc.getElementById('contact');
+  if (contact) contact.after(button);
+  else doc.querySelector('.chrome').append(button);
   return button;
 }

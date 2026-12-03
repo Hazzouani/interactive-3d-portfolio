@@ -278,3 +278,15 @@
   .toolbar { bottom: calc(var(--margin) + 56px); }
   .panel__step { min-height: 44px; }
 }
+
+/* ---------- Touch screens: 44 px targets (Design System §6 Button; BUG-010) ---------- */
+@media (hover: none) {
+  .button, .loading__enter { min-height: 44px; }
+  .panel__close { width: 44px; height: 44px; }
+  /* Small controls keep their look; an invisible margin makes them 44 px tall to a
+     finger. The sound toggle's margin grows downwards, away from the contact links. */
+  .sound-toggle::after { content: ''; position: absolute; inset: -4px -4px -12px; }
+  .callout__chip, .loading__sound-option { position: relative; }
+  .callout__chip::after { content: ''; position: absolute; inset: -6px -4px; }
+  .loading__sound-option::after { content: ''; position: absolute; inset: -7px 0; }
+}

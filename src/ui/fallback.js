@@ -27,6 +27,14 @@ export function showFallback(reason, doc = document) {
   const main = h('main', { class: 'flat', id: 'main' }, notice, getParts().map(section));
   doc.body.appendChild(main);
 
+  // Choosing the 2D version removes the button that had focus; continue from the
+  // notice instead of the top of the page (T10.6).
+  if (chosen && (!doc.activeElement || doc.activeElement === doc.body)) {
+    const text = notice.querySelector('.flat__notice-text');
+    text.tabIndex = -1;
+    text.focus({ preventScroll: true });
+  }
+
   // A deep link (#left-arm, #right-arm/tidehaven) lands on its section.
   const target = location.hash && doc.getElementById(decodeURIComponent(location.hash.slice(1)));
   if (target) requestAnimationFrame(() => target.scrollIntoView());

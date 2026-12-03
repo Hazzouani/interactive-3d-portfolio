@@ -38,7 +38,7 @@ export function createAssembly(stage, registry) {
     part.object.updateMatrixWorld(true);
     const inverse = part.object.matrixWorld.clone().invert();
     part.object.traverse((o) => {
-      if (!o.isMesh) return;
+      if (!o.isMesh || o.userData.isOutline) return; // the outline hulls are copies of the part's meshes (BUG-007)
       const lines = noRaycast(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 30), ghostMaterial));
       lines.applyMatrix4(inverse.clone().multiply(o.matrixWorld));
       lines.computeLineDistances();

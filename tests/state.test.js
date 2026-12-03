@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { reduce, INITIAL, createStore } from '../src/app/state.js';
-import { stateToHash, hashToState } from '../src/app/router.js';
+import { stateToHash, hashToState, connectRouter } from '../src/app/router.js';
 
 const run = (...actions) => actions.reduce(reduce, INITIAL);
 
@@ -69,5 +69,43 @@ describe('deep links', () => {
     expect(hashToState('#nope')).toEqual({ mode: 'overview' });
     expect(hashToState('#right-arm/not-a-project').project).toBe(null);
     expect(hashToState('#left-arm/tidehaven').project).toBe(null);
+  });
+});
+
+// A window with just what the router uses: the address, history and events.
+function fakeWindow(hash) {
+  const listeners = {};
+  const win = {
+    location: { hash, pathname: '/', search: '' },
+    replaced: [],
+    history: {
+      pushState: (s, title, url) => { win.location.hash = url.startsWith('#') ? url : ''; },
+      replaceState: (s, title, url) => { win.replaced.push(url); win.location.hash = url.startsWith('#') ? url : ''; },
+    },
+    addEventListener: (type, fn) => { listeners[type] = fn; },
+    go: (newHash) => { win.location.hash = newHash; listeners.hashchange(); },
+  };
+  return win;
+}
+
+describe('router (BUG-009)', () => {
+  it('shows the address of the state a broken link falls back to', () => {
+    const win = fakeWindow('#right-arm/not-a-project');
+    const store = createStore();
+    connectRouter(store, win).start();
+    expect(store.get()).toMatchObject({ selected: 'rightArm', project: null });
+    expect(win.location.hash).toBe('#right-arm');
+
+    win.go('#nope');
+    expect(store.get().mode).toBe('overview');
+    expect(win.replaced.at(-1)).toBe('/');
+  });
+
+  it('leaves a valid address alone', () => {
+    const win = fakeWindow('#left-arm');
+    const store = createStore();
+    connectRouter(store, win).start();
+    expect(store.get()).toMatchObject({ mode: 'selected', selected: 'leftArm' });
+    expect(win.replaced).toEqual([]);
   });
 });
