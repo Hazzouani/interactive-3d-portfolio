@@ -35,7 +35,7 @@ import { hashToState } from './app/router.js';
 import { createIntro, INTRO_DELAY_MS } from './scene/intro.js';
 import { createIdleMotion } from './scene/idle.js';
 import { createCursorLight } from './scene/cursorLight.js';
-import { createSound } from './audio/sound.js';
+import { createSound, poseSound } from './audio/sound.js';
 import { createSoundToggle } from './ui/soundToggle.js';
 import { prefersReducedMotion } from './animation/tween.js';
 
@@ -94,7 +94,7 @@ async function start() {
   const sound = createSound();
   const store = createStore();
   const outline = createOutline(stage);
-  const interaction = createInteraction({ stage, registry, store, camera, outline, onPoseEvent: (name) => sound.play(name) });
+  const interaction = createInteraction({ stage, registry, store, camera, outline, onPoseEvent: (name) => { const s = poseSound(name, store.get()); if (s) sound.play(s); } });
   connectNav(nav, store);
   createToolbar(store);
   const panel = createPanel(store, { onCover: interaction.setCover });

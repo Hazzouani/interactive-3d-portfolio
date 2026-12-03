@@ -11,6 +11,11 @@ const VOLUME = 0.6;
 /** The same sound within this many ms plays once (five parts locking together = one click). */
 export const REPEAT_GAP_MS = 90;
 
+/** Which sound a part's movement makes (DEC-054): switching from one part to
+ *  another only whooshes, so the old part clicking back into place is silent
+ *  while another part is open. Closing a part, reassembling and the intro still click. */
+export const poseSound = (name, state) => (name === 'lock' && state.mode === 'selected' ? null : name);
+
 /** True when a sound may play now, given when it last played. */
 export const shouldPlay = (now, last, gap = REPEAT_GAP_MS) => last == null || now - last >= gap;
 

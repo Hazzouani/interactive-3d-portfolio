@@ -160,3 +160,13 @@ describe('sound waits for the first gesture (BUG-013)', async () => {
     expect(sound.unlocked).toBe(true);
   });
 });
+
+describe('switching parts only whooshes (DEC-054)', async () => {
+  const { poseSound } = await import('../src/audio/sound.js');
+  it('keeps the slide, drops the lock while another part is open', () => {
+    expect(poseSound('slide', { mode: 'selected' })).toBe('slide');
+    expect(poseSound('lock', { mode: 'selected' })).toBe(null);
+    expect(poseSound('lock', { mode: 'overview' })).toBe('lock');
+    expect(poseSound('lock', { mode: 'exploded' })).toBe('lock');
+  });
+});
