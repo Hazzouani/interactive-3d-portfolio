@@ -5,15 +5,15 @@ import { EASE } from '../animation/easing.js';
 
 // How far each head panel slides away from the brain (DEC-058): left goes left,
 // right goes right, back goes back (three.js axes: the face looks toward +z).
-export const SLIDE = Object.freeze({ headShell_L: [-0.13, 0, 0], headShell_R: [0.13, 0, 0], headShell_back: [0, 0, -0.13] });
-/** How see-through the rest of the figure gets while the brain is open. */
-export const FADE = 0.45;
+export const SLIDE = Object.freeze({ headShell_L: [-0.08, 0, 0], headShell_R: [0.08, 0, 0], headShell_back: [0, 0, -0.08] });
+/** How see-through the head panels get while the brain is open (the body stays solid). */
+export const FADE = 0.62;
 /** A faint glow on the brain's own colors while it's open: "highlighted just a tiny bit". */
 const GLOW = 0.18;
 
 /** Brain hatch: the head opens and the detailed brain swaps in (REQ-033,
- *  REQ-043, REQ-066). The panels slide outward, the brain shows its own colors
- *  with a faint glow, and the rest of the figure fades a little (DEC-058). The
+ *  REQ-043, REQ-066). The panels slide outward and fade a little, and the brain
+ *  shows its own colors with a faint glow; the body stays solid (DEC-058). The
  *  detailed brain is only downloaded the first time the brain is selected. */
 export function createHatch(stage, registry, { onProgress } = {}) {
   const panels = Object.keys(SLIDE).map((name) => registry.root.getObjectByName(name)).filter(Boolean);
@@ -27,13 +27,14 @@ export function createHatch(stage, registry, { onProgress } = {}) {
   let openness = 0;
   let anim = null;
 
-  // Every material of the figure except the brain's, with its own opacity, so it can fade and come back.
+  // The head panels' materials (their own copies, not the body's), with their
+  // opacity, so they can fade and come back.
   let faded = null;
   const fadeable = () => {
     if (faded) return faded;
     faded = new Map();
-    registry.root.traverse((o) => {
-      if (!o.isMesh || o === brain || o.userData.isOutline) return;
+    for (const p of panels) p.traverse((o) => {
+      if (!o.isMesh || o.userData.isOutline) return;
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
         if (m && !faded.has(m)) faded.set(m, { opacity: m.opacity, transparent: m.transparent });
       }
