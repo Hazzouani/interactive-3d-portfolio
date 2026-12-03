@@ -20,6 +20,9 @@ export function createControls(stage, { idleReturnMs = 6000 } = {}) {
   stage.addUpdater(() => controls.enabled && controls.update());
 
   let home = { position: DEFAULT_VIEW.position.clone(), target: DEFAULT_VIEW.target.clone(), offsetPx: 0, offsetPy: 0 };
+  // In the overview a sideways drag turns the figure itself (DEC-057), so the
+  // camera only moves up and down and zooms there.
+  let lockAzimuth = false;
   let moving = null;
   let idleTimer = 0;
 
@@ -32,8 +35,8 @@ export function createControls(stage, { idleReturnMs = 6000 } = {}) {
     const d = spherical.radius;
     controls.minDistance = d / 1.3;
     controls.maxDistance = d / 0.85;
-    controls.minAzimuthAngle = spherical.theta - deg(35);
-    controls.maxAzimuthAngle = spherical.theta + deg(35);
+    controls.minAzimuthAngle = spherical.theta - (lockAzimuth ? 0 : deg(35));
+    controls.maxAzimuthAngle = spherical.theta + (lockAzimuth ? 0 : deg(35));
     controls.minPolarAngle = Math.max(0.05, spherical.phi - deg(10));
     controls.maxPolarAngle = Math.min(Math.PI - 0.05, spherical.phi + deg(10));
   };
@@ -97,5 +100,11 @@ export function createControls(stage, { idleReturnMs = 6000 } = {}) {
   applyLimits(home);
   controls.update();
 
-  return { controls, setView, reset, getHome: () => home, dispose: () => { clearTimeout(idleTimer); controls.dispose(); } };
+  const setAzimuthLock = (on) => {
+    if (lockAzimuth === on) return;
+    lockAzimuth = on;
+    if (controls.enabled && !moving?.active) applyLimits(home);
+  };
+
+  return { controls, setView, reset, setAzimuthLock, getHome: () => home, dispose: () => { clearTimeout(idleTimer); controls.dispose(); } };
 }

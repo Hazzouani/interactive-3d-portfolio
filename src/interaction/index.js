@@ -106,6 +106,7 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
 
     // Camera: only when the focus changes (not on hover).
     const focusKey = `${state.mode}:${state.selected}`;
+    camera.setAzimuthLock?.(state.mode === 'overview');
     if (focusKey !== lastFocusKey) {
       lastFocusKey = focusKey;
       camera.setView(computeView(state, centers, stage.size.width, stage.size.height, { cover }));

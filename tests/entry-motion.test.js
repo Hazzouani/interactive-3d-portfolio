@@ -170,3 +170,21 @@ describe('switching parts only whooshes (DEC-054)', async () => {
     expect(poseSound('lock', { mode: 'exploded' })).toBe('lock');
   });
 });
+
+describe('drag to turn the figure (DEC-057)', async () => {
+  const { coast, DRAG_SPEED } = await import('../src/scene/idle.js');
+  it('turns about half a turn for a 400 px drag', () => {
+    expect(400 * DRAG_SPEED).toBeGreaterThan(Math.PI * 0.9);
+    expect(400 * DRAG_SPEED).toBeLessThan(Math.PI * 1.1);
+  });
+  it('keeps turning after a flick and slows down to a stop', () => {
+    let s = { angle: 0, velocity: 0.004 };
+    const first = coast(s, 16);
+    expect(first.angle).toBeGreaterThan(0);
+    expect(first.velocity).toBeLessThan(0.004);
+    for (let t = 0; t < 5000; t += 16) s = coast(s, 16);
+    expect(s.velocity).toBe(0);
+    expect(s.angle).toBeGreaterThan(-Math.PI);
+    expect(s.angle).toBeLessThanOrEqual(Math.PI);
+  });
+});
