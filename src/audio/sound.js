@@ -1,9 +1,11 @@
 /** Sound (REQ-068): a soft click when a part locks into place and a low slide
  *  when one moves out. On by default since DEC-048; the start screen and the
  *  toggle turn it off. The sounds are made in the browser with the Web Audio API
- *  (no audio files), so they're self-made, tiny, and need no license. Browsers
- *  only play audio after a click or tap, so nothing sounds before Enter (or, on a
- *  direct link, before the first click). */
+ *  (no audio files), so they're self-made, tiny, and need no license.
+ *  Nothing plays and no audio is created before the visitor's first click, tap
+ *  or key press (Enter on the start screen, or the first click after a direct
+ *  link): browsers, and iPhones most strictly, only start audio inside such a
+ *  gesture, and a sound before Enter would be a surprise (BUG-013). */
 
 const VOLUME = 0.6;
 /** The same sound within this many ms plays once (five parts locking together = one click). */
@@ -12,11 +14,12 @@ export const REPEAT_GAP_MS = 90;
 /** True when a sound may play now, given when it last played. */
 export const shouldPlay = (now, last, gap = REPEAT_GAP_MS) => last == null || now - last >= gap;
 
-export function createSound({ enabled: initial = true } = {}) {
+export function createSound({ enabled: initial = true, doc = globalThis.document } = {}) {
   let ctx = null;
   let out = null;
   let noise = null;
   let enabled = initial;
+  let unlocked = false;
   const last = {};
   const listeners = new Set();
 
@@ -76,16 +79,35 @@ export function createSound({ enabled: initial = true } = {}) {
     },
   };
 
+  /** Called inside the first click, tap or key press: creates the audio there, and
+   *  plays one silent sample, which is what unlocks audio on iPhones. */
+  const unlock = () => {
+    if (unlocked) return;
+    unlocked = true;
+    for (const type of GESTURES) doc?.removeEventListener(type, unlock, true);
+    if (!enabled) return;
+    const c = context();
+    if (!c) return;
+    const silent = c.createBufferSource();
+    silent.buffer = c.createBuffer(1, 1, c.sampleRate);
+    silent.connect(c.destination);
+    silent.start();
+  };
+  const GESTURES = ['pointerdown', 'keydown', 'touchend'];
+  for (const type of GESTURES) doc?.addEventListener?.(type, unlock, true);
+
   return {
     get enabled() { return enabled; },
+    /** True once a click, tap or key press has allowed audio. */
+    get unlocked() { return unlocked; },
     /** Turns sound on or off. Turning it on must happen in a click or key press. */
     setEnabled(on) {
       enabled = Boolean(on);
-      if (enabled) context();
+      if (enabled) { unlocked = false; unlock(); }
       for (const fn of listeners) fn(enabled);
     },
     play(name) {
-      if (!enabled || !SOUNDS[name]) return;
+      if (!enabled || !unlocked || !SOUNDS[name]) return;
       const now = performance.now();
       if (!shouldPlay(now, last[name])) return;
       last[name] = now;

@@ -138,3 +138,25 @@ describe('idle turntable (DEC-053)', async () => {
     expect(run({ angle: -3.0, velocity: 0 }, 'front', 100).angle).toBeGreaterThan(-3.0);
   });
 });
+
+describe('sound waits for the first gesture (BUG-013)', async () => {
+  const { createSound } = await import('../src/audio/sound.js');
+  const fakeDoc = () => { const fns = {}; return { fns, addEventListener: (t, fn) => { fns[t] = fn; }, removeEventListener: (t) => { delete fns[t]; } }; };
+
+  it('is on by default but locked until a click, tap or key press', () => {
+    const doc = fakeDoc();
+    const sound = createSound({ doc });
+    expect(sound.enabled).toBe(true);
+    expect(sound.unlocked).toBe(false);
+    expect(Object.keys(doc.fns).sort()).toEqual(['keydown', 'pointerdown', 'touchend']);
+    doc.fns.pointerdown();
+    expect(sound.unlocked).toBe(true);
+    expect(Object.keys(doc.fns)).toEqual([]); // listens only once
+  });
+
+  it('is unlocked by Enter on the start screen (setEnabled runs in that click)', () => {
+    const sound = createSound({ doc: fakeDoc() });
+    sound.setEnabled(true);
+    expect(sound.unlocked).toBe(true);
+  });
+});
