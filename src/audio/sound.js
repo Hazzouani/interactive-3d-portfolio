@@ -7,7 +7,10 @@
  *  link): browsers, and iPhones most strictly, only start audio inside such a
  *  gesture, and a sound before Enter would be a surprise (BUG-013). */
 
-const VOLUME = 0.6;
+/** Master volume (1 = full). Raised from 0.6 at Hicham's request: "it was just really quiet". */
+export const VOLUME = 1.0;
+/** Each sound's own peak level, before the master volume. */
+export const PEAKS = Object.freeze({ tick: 0.22, knock: 0.16, slide: 0.05 });
 /** The same sound within this many ms plays once (five parts locking together = one click). */
 export const REPEAT_GAP_MS = 90;
 
@@ -60,13 +63,13 @@ export function createSound({ enabled: initial = true, doc = globalThis.document
       tick.buffer = noise;
       const band = c.createBiquadFilter();
       band.type = 'bandpass'; band.frequency.value = 2400; band.Q.value = 4;
-      tick.connect(band).connect(envelope(c, 0.22, 0.002, 0.03, t)).connect(out);
+      tick.connect(band).connect(envelope(c, PEAKS.tick, 0.002, 0.03, t)).connect(out);
       tick.start(t); tick.stop(t + 0.05);
       const knock = c.createOscillator();
       knock.type = 'sine';
       knock.frequency.setValueAtTime(190, t);
       knock.frequency.exponentialRampToValueAtTime(90, t + 0.07);
-      knock.connect(envelope(c, 0.16, 0.004, 0.08, t)).connect(out);
+      knock.connect(envelope(c, PEAKS.knock, 0.004, 0.08, t)).connect(out);
       knock.start(t); knock.stop(t + 0.1);
     },
     /** Filtered noise that opens and closes: a part sliding out. */
@@ -79,7 +82,7 @@ export function createSound({ enabled: initial = true, doc = globalThis.document
       low.frequency.setValueAtTime(300, t);
       low.frequency.exponentialRampToValueAtTime(1500, t + d * 0.6);
       low.frequency.exponentialRampToValueAtTime(500, t + d);
-      src.connect(low).connect(envelope(c, 0.05, 0.08, d - 0.08, t)).connect(out);
+      src.connect(low).connect(envelope(c, PEAKS.slide, 0.08, d - 0.08, t)).connect(out);
       src.start(t); src.stop(t + d);
     },
   };
