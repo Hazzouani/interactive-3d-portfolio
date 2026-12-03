@@ -10,10 +10,10 @@ const GLASS = ['-19,-11 -8,0 0,-22 10,2 19,-11', '-8,0 0,22 10,2 19,11', '-8,0 1
 const BRAIN = [['tone-1', '0,-9 8,-5 9,3 0,6 -8,2'], ['tone-2', '-8,2 0,6 2,10 -7,8'], ['tone-3', '0,6 9,3 2,10']];
 const IGNORED_KEYS = new Set(['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock']);
 
-/** The head takes at least this long to draw itself (DEC-041), so visitors see
+/** The head takes at least this long to draw itself (DEC-042), so visitors see
  *  it even when the figure downloads in a flash. It never runs ahead of the
  *  real download: on a slow connection the drawing follows the real progress. */
-export const LOADING_MIN_MS = 8000;
+export const LOADING_MIN_MS = 5000;
 /** A click or key press, once the figure has really loaded, finishes the drawing this quickly. */
 export const FAST_FORWARD_MS = 400;
 /** The shape of the paced drawing: quick at first, a short stall, a slower stretch
@@ -50,7 +50,7 @@ const svgEl = (tag, attrs) => {
 
 /** The black loading screen where the glass head draws itself (DEC-039).
  *  The outline is paced over at least minDuration ms but never runs ahead of
- *  the real download (REQ-054, DEC-041); at 100% the brain switches on and the
+ *  the real download (REQ-054, DEC-042); at 100% the brain switches on and the
  *  status line gives way to Enter and the sound choice, so this is also the
  *  start screen. After 12 s of real loading a quiet "View 2D version" link appears. */
 export function createLoadingScreen({ doc = document, onChoose2D, slowAfter = 12000, minDuration = LOADING_MIN_MS } = {}) {

@@ -65,10 +65,9 @@ describe('switching parts (Design System §7)', () => {
   });
 });
 
-describe('paced loading (DEC-041)', () => {
-  it('takes 7–10 s, as Hicham asked', () => {
-    expect(LOADING_MIN_MS).toBeGreaterThanOrEqual(7000);
-    expect(LOADING_MIN_MS).toBeLessThanOrEqual(10000);
+describe('paced loading (DEC-042)', () => {
+  it('takes 5 s, as Hicham asked', () => {
+    expect(LOADING_MIN_MS).toBe(5000);
   });
 
   it('runs from 0 to 1, never backwards, with a stall like a real download', () => {
@@ -83,7 +82,7 @@ describe('paced loading (DEC-041)', () => {
   });
 });
 
-describe('what the loading outline shows (DEC-041)', () => {
+describe('what the loading outline shows (DEC-042)', () => {
   const base = { startedAt: 0, minDuration: 8000 };
   it('follows the pace while the real download is ahead', () => {
     expect(shownProgress({ ...base, now: 4000, real: 1 })).toBeCloseTo(pacedProgress(0.5));
