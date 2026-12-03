@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { VOLUME, PEAKS } from '../src/audio/sound.js';
 
 describe('sound volume', () => {
-  it('is louder than the first version (0.6), as Hicham asked', () => {
-    expect(VOLUME).toBeGreaterThan(0.6);
+  it('is louder than the first two versions (0.6, then 1.0), as Hicham asked', () => {
+    expect(VOLUME).toBeGreaterThan(1.0);
   });
 
   it('never clips, even when the click and the knock peak together', () => {

@@ -7,8 +7,10 @@
  *  link): browsers, and iPhones most strictly, only start audio inside such a
  *  gesture, and a sound before Enter would be a surprise (BUG-013). */
 
-/** Master volume (1 = full). Raised from 0.6 at Hicham's request: "it was just really quiet". */
-export const VOLUME = 1.0;
+/** Master volume (1 = the sounds' own levels). Raised at Hicham's request, from
+ *  0.6 to 1.0 ("it was just really quiet"), then to 1.6 ("louder still"). The
+ *  loudest moment stays below full scale, so nothing clips (DEC-062). */
+export const VOLUME = 1.6;
 /** Each sound's own peak level, before the master volume. */
 export const PEAKS = Object.freeze({ tick: 0.22, knock: 0.16, slide: 0.05 });
 /** The same sound within this many ms plays once (five parts locking together = one click). */
