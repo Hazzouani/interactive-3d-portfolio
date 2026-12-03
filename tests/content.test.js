@@ -25,7 +25,7 @@ describe('content', () => {
 
   it('translates keys and falls back to the key when text is missing', () => {
     expect(t('parts.leftArm.title')).toBe('Tools and skills');
-    expect(t('levels.comfortable.meaning')).toBe('I can build a feature with it on my own.');
+    expect(t('levels.comfortable.name')).toBe('Comfortable');
     expect(t('does.not.exist')).toBe('does.not.exist');
   });
 

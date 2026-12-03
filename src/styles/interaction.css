@@ -24,4 +24,6 @@
   border-radius: var(--radius-control); box-shadow: var(--shadow-panel); padding: 6px 12px; white-space: nowrap;
   opacity: 0; transition: opacity var(--dur-base) var(--ease-out); pointer-events: none;
 }
+/* From 1024 px the hint sits on the same line as the controls; narrower screens keep it above them. */
+@media (min-width: 1024px) { .hint { bottom: var(--margin); } }
 @media (max-width: 767px) { .hint { bottom: calc(var(--margin) + 108px); white-space: normal; text-align: center; width: max-content; max-width: calc(100vw - 2 * var(--margin)); } }

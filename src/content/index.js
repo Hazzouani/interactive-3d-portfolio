@@ -122,7 +122,8 @@ export function validateContent(data = { site, parts, skills, projects, locales 
       }
     }
     for (const s of data.skills) if (s.group && !dict.parts?.[s.part]?.groups?.[s.group]) errors.push(`${code}: missing group name ${s.part}.${s.group}`);
-    for (const l of LEVELS) if (!dict.levels?.[l]?.meaning) errors.push(`${code}: missing meaning for level ${l}`);
+    for (const l of LEVELS) if (!dict.levels?.[l]?.name) errors.push(`${code}: missing name for level ${l}`);
+    for (const s of data.skills) if (!dict.skills?.descriptions?.[s.id]) errors.push(`${code}: missing description for skill ${s.id}`);
     for (const p of data.projects) if (!dict.projects?.[p.id]?.line) errors.push(`${code}: missing line for project ${p.id}`);
   }
   return errors;

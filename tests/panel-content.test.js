@@ -54,8 +54,19 @@ describe('panel content (Phase 7)', () => {
   });
 
   it('flags a blocks part without text', () => {
-    const data = { site: {}, skills: [], projects: [], parts: [{ id: 'brain', panel: 'blocks' }], locales: { en: { parts: { brain: { title: 'About me', blocks: [] } }, levels: { learning: { meaning: 'x' }, comfortable: { meaning: 'x' }, experienced: { meaning: 'x' } } } } };
+    const data = { site: {}, skills: [], projects: [], parts: [{ id: 'brain', panel: 'blocks' }], locales: { en: { parts: { brain: { title: 'About me', blocks: [] } }, levels: { learning: { name: 'x' }, comfortable: { name: 'x' }, experienced: { name: 'x' } } } } };
     expect(validateContent(data)).toEqual(['en: part brain needs text blocks with a label and text']);
+  });
+
+  it('gives every skill its own description (DEC-037)', () => {
+    const descriptions = getSkills().map((s) => maybe(`skills.descriptions.${s.id}`));
+    expect(descriptions.every(Boolean)).toBe(true);
+    expect(new Set(descriptions).size).toBe(descriptions.length);
+    const data = {
+      site: {}, projects: [], parts: [{ id: 'leftArm' }], skills: [{ id: 'unity', part: 'leftArm', level: 'comfortable', projects: [] }],
+      locales: { en: { parts: { leftArm: { title: 'Tools' } }, levels: { learning: { name: 'x' }, comfortable: { name: 'x' }, experienced: { name: 'x' } } } },
+    };
+    expect(validateContent(data)).toEqual(['en: missing description for skill unity']);
   });
 
   it('treats empty or missing optional text as absent', () => {

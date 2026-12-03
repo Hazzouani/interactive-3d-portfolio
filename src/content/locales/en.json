@@ -41,7 +41,7 @@
       "intro": "I don't just have ideas — I turn them into real projects and keep pushing until they work.",
       "blocks": [
         { "label": "Who I am", "text": "A builder who turns ideas into reality. Ambitious, curious, analytical, creative and entrepreneurial." },
-        { "label": "Why software", "text": "I believe software development is the future." },
+        { "label": "Why software", "text": "I believe software development is the future. It's how ideas become real products, and I want to be one of the people building them." },
         { "label": "What drives me", "text": "Learning new things, improving my skills, and turning massive ideas into real projects." },
         { "label": "How I solve problems", "text": "First I make sure I understand the problem. Then I break it into smaller parts and solve them one by one." },
         { "label": "Off-screen", "text": "When I'm not coding, I'm working out." },
@@ -55,7 +55,7 @@
       "intro": "How I work, and how I keep developing myself.",
       "blocks": [
         { "label": "Education", "text": "Software Developer, year 2, at Grafisch Lyceum Rotterdam." },
-        { "label": "How I work", "text": "I was lead developer on the team project TideHaven. On Ontkoking, another team project, I built the add-recipe page and designed the database." },
+        { "label": "How I work", "text": "I often take the lead: I was the lead developer on most of my projects, including team projects. I split the work into small parts and finish them one at a time." },
         { "label": "How I keep growing", "text": "I keep learning new things and improving my skills, and I keep pushing big ideas until they become real projects." },
         { "label": "Tools I work with", "text": "AI tools are part of how I build: Claude Code, Codex and Gemini. Git and GitHub for version control." }
       ]
@@ -64,7 +64,7 @@
       "label": "Left arm",
       "theme": "tools",
       "title": "Tools and skills",
-      "intro": "Pick a tool to see what the level means and where I used it.",
+      "intro": "Pick a tool to see what I do with it and where I used it.",
       "tableHeader": "Tool"
     },
     "rightArm": {
@@ -77,7 +77,7 @@
       "label": "Left leg",
       "theme": "back-end",
       "title": "Back-end development",
-      "intro": "Pick a technology to see what the level means and where I used it.",
+      "intro": "Pick a technology to see what I do with it and where I used it.",
       "groups": {
         "languages": "Languages",
         "databases": "Databases"
@@ -87,27 +87,30 @@
       "label": "Right leg",
       "theme": "front-end",
       "title": "Front-end development",
-      "intro": "Pick a technology to see what the level means and where I used it.",
+      "intro": "Pick a technology to see what I do with it and where I used it.",
       "tableHeader": "Technology"
     }
   },
   "levels": {
-    "learning": {
-      "name": "Learning",
-      "meaning": "I've used it in a project and I'm still building confidence."
-    },
-    "comfortable": {
-      "name": "Comfortable",
-      "meaning": "I can build a feature with it on my own."
-    },
-    "experienced": {
-      "name": "Experienced",
-      "meaning": "I use it all the time and could help someone else get started."
-    }
+    "learning": { "name": "Learning" },
+    "comfortable": { "name": "Comfortable" },
+    "experienced": { "name": "Experienced" }
   },
   "skills": {
     "tableHeader": "Tool",
-    "usedIn": "Used in:"
+    "usedIn": "Used in:",
+    "descriptions": {
+      "blender": "I make and animate 3D models in Blender, like the seven animated fishing rods in TideHaven.",
+      "unity": "I've been lead developer on two Unity games: TideHaven, a fishing game with NPC shops and sailable boats, and a puzzle game with mirrors and lasers.",
+      "git": "I use Git and GitHub to keep track of my changes and share my code. The code for this portfolio is on GitHub too.",
+      "ai-tools": "I build with these AI tools: they help me move faster and learn new things along the way.",
+      "csharp": "I write the game logic for my Unity games in C#, like the custom reflection logic that makes a laser bounce between mirrors.",
+      "php": "I use PHP to build the server side of websites. On Ontkoking, a team project, I built the add-recipe page.",
+      "databases": "I plan a database with an ERD first, then build it. I designed the database for Ontkoking.",
+      "html": "HTML is where every website I build starts, from an interactive storybook to a recipe site.",
+      "css": "I give my sites their look with CSS, from the storybook pages of The Thief Who Stole Thunder to the add-recipe page on Ontkoking.",
+      "javascript": "I use JavaScript to make pages interactive: it's what turns The Thief Who Stole Thunder into an interactive storybook."
+    }
   },
   "projects": {
     "tidehaven": {

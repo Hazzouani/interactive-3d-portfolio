@@ -3,8 +3,8 @@ import { h, replay } from './dom.js';
 
 /** The skill scale and detail card (Design System §6, design 4B, DEC-031).
  *  Each tool is a row with a 3-stop scale; selecting a row fills the detail
- *  card with what the level means and where the tool was used (REQ-015, REQ-019).
- *  Works the same in the 3D panel and in the 2D version. */
+ *  card with the skill's own description and where it was used (REQ-015,
+ *  REQ-019, DEC-037). Works the same in the 3D panel and in the 2D version. */
 export function renderSkills(partId) {
   const groups = getSkillGroups(partId);
   const cardId = `skill-detail-${partId}`;
@@ -60,7 +60,7 @@ function fillCard(card, skill) {
     h('p', { class: 'skill-detail__title' },
       h('span', { class: 'skill-detail__name', text: skill.name }), ' ',
       h('span', { class: 'skill-detail__level', text: t(`levels.${skill.level}.name`) })),
-    h('p', { class: 'skill-detail__meaning', text: t(`levels.${skill.level}.meaning`) }),
+    h('p', { class: 'skill-detail__text', text: t(`skills.descriptions.${skill.id}`) }),
     projects.length ? h('p', { class: 'skill-detail__used' },
       h('span', { class: 'skill-detail__used-label', text: t('skills.usedIn') }), ' ',
       projects.map((p, i) => [i ? ', ' : '', h('a', { href: `#right-arm/${p.id}`, text: p.name })])) : null,
