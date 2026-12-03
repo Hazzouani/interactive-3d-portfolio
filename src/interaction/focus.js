@@ -7,7 +7,7 @@ const deg = THREE.MathUtils.degToRad;
  *  angle from above, and distance. The arms are seen three-quarter from
  *  their own side; the brain from close up and slightly above. */
 export const PART_VIEWS = Object.freeze({
-  brain: { azimuth: 0, elevation: 12, distance: 1.5 },
+  brain: { azimuth: 0, elevation: 12, distance: 1.2 }, // a little closer, so the open brain reads well (DEC-058)
   torso: { azimuth: 0, elevation: 4, distance: 3.4 },
   leftArm: { azimuth: 26, elevation: 4, distance: 3.4 },
   rightArm: { azimuth: -26, elevation: 4, distance: 3.9 },

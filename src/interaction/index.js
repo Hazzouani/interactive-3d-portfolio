@@ -57,8 +57,11 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
   const meshesOf = (id) => {
     const out = [];
     const add = (o) => o?.traverse((m) => m.isMesh && out.push(m));
+    // The open brain is highlighted by its own soft glow instead (DEC-058): an outline
+    // shaped from the simple brain would show through the detailed one as blue streaks.
+    if (id === 'brain' && hatch.isOpen) return out;
     add(registry.parts.get(id)?.object);
-    if (id === 'brain' && !hatch.isOpen) registry.shell.forEach(add);
+    if (id === 'brain') registry.shell.forEach(add);
     return out;
   };
 

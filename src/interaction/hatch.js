@@ -3,29 +3,53 @@ import { loadModel, MODEL_URLS } from '../model/loader.js';
 import { tween, prefersReducedMotion } from '../animation/tween.js';
 import { EASE } from '../animation/easing.js';
 
-const deg = THREE.MathUtils.degToRad;
-// How far each panel swings open around its hinge (REQ-066).
-const OPEN = { headShell_L: ['y', -65], headShell_R: ['y', 65], headShell_back: ['x', -40] };
+// How far each head panel slides away from the brain (DEC-058): left goes left,
+// right goes right, back goes back (three.js axes: the face looks toward +z).
+export const SLIDE = Object.freeze({ headShell_L: [-0.13, 0, 0], headShell_R: [0.13, 0, 0], headShell_back: [0, 0, -0.13] });
+/** How see-through the rest of the figure gets while the brain is open. */
+export const FADE = 0.45;
+/** A faint glow on the brain's own colors while it's open: "highlighted just a tiny bit". */
+const GLOW = 0.18;
 
-/** Brain hatch: the glass head opens and the detailed brain swaps in
- *  (REQ-033, REQ-043, REQ-066). The detailed brain is only downloaded the
- *  first time the brain is selected. */
+/** Brain hatch: the head opens and the detailed brain swaps in (REQ-033,
+ *  REQ-043, REQ-066). The panels slide outward, the brain shows its own colors
+ *  with a faint glow, and the rest of the figure fades a little (DEC-058). The
+ *  detailed brain is only downloaded the first time the brain is selected. */
 export function createHatch(stage, registry, { onProgress } = {}) {
-  const panels = Object.keys(OPEN).map((name) => registry.root.getObjectByName(name)).filter(Boolean);
-  const rest = new Map(panels.map((p) => [p, p.quaternion.clone()]));
+  const panels = Object.keys(SLIDE).map((name) => registry.root.getObjectByName(name)).filter(Boolean);
+  const rest = new Map(panels.map((p) => [p, p.position.clone()]));
   const brain = registry.parts.get('brain')?.object;
   const simpleGeometry = brain?.geometry;
+  const simpleMaterial = brain?.material;
   let detailGeometry = null;
+  let detailMaterial = null;
   let loading = null;
   let openness = 0;
   let anim = null;
 
+  // Every material of the figure except the brain's, with its own opacity, so it can fade and come back.
+  let faded = null;
+  const fadeable = () => {
+    if (faded) return faded;
+    faded = new Map();
+    registry.root.traverse((o) => {
+      if (!o.isMesh || o === brain || o.userData.isOutline) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+        if (m && !faded.has(m)) faded.set(m, { opacity: m.opacity, transparent: m.transparent });
+      }
+    });
+    return faded;
+  };
+
   const setOpenness = (k) => {
     openness = k;
     for (const p of panels) {
-      const [axis, angle] = OPEN[p.name];
-      const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(axis === 'x' ? 1 : 0, axis === 'y' ? 1 : 0, 0), deg(angle) * k);
-      p.quaternion.copy(rest.get(p)).multiply(q);
+      const [x, y, z] = SLIDE[p.name];
+      p.position.copy(rest.get(p)).add(new THREE.Vector3(x * k, y * k, z * k));
+    }
+    for (const [m, was] of fadeable()) {
+      m.opacity = was.opacity * (1 - (1 - FADE) * k);
+      m.transparent = was.transparent || k > 0;
     }
     stage.invalidate();
   };
@@ -40,6 +64,13 @@ export function createHatch(stage, registry, { onProgress } = {}) {
         brain.updateMatrixWorld(true);
         // Bake the detailed brain into the simple brain's own space so it swaps in place.
         detailGeometry = detail.geometry.clone().applyMatrix4(brain.matrixWorld.clone().invert().multiply(detail.matrixWorld));
+        // Its own colors (the model's texture), with a faint glow of the same colors.
+        if (detail.material?.map) {
+          detailMaterial = detail.material.clone();
+          detailMaterial.emissive = new THREE.Color(0xffffff);
+          detailMaterial.emissiveMap = detailMaterial.map;
+          detailMaterial.emissiveIntensity = GLOW;
+        }
         return detailGeometry;
       })
       .catch((error) => { console.warn('[brain] detailed brain unavailable, keeping the simple one:', error.message); return null; });
@@ -49,16 +80,20 @@ export function createHatch(stage, registry, { onProgress } = {}) {
   return {
     async open() {
       anim?.cancel();
-      if (prefersReducedMotion()) { for (const p of panels) p.visible = false; }
-      else { const start = openness; anim = tween(stage, { duration: 500, ease: EASE.inOut, onUpdate: (k) => setOpenness(start + (1 - start) * k) }); }
+      if (prefersReducedMotion()) setOpenness(1);
+      else { const start = openness; anim = tween(stage, { duration: 600, ease: EASE.inOut, onUpdate: (k) => setOpenness(start + (1 - start) * k) }); }
       const geometry = await loadDetail();
-      if (geometry && brain && this.isOpen) { brain.geometry = geometry; stage.invalidate(); }
+      if (geometry && brain && this.isOpen) {
+        brain.geometry = geometry;
+        if (detailMaterial) brain.material = detailMaterial;
+        stage.invalidate();
+      }
     },
     close() {
       anim?.cancel();
       this.isOpen = false;
-      if (brain && simpleGeometry) brain.geometry = simpleGeometry;
-      if (prefersReducedMotion()) { for (const p of panels) p.visible = true; setOpenness(0); return; }
+      if (brain && simpleGeometry) { brain.geometry = simpleGeometry; brain.material = simpleMaterial; }
+      if (prefersReducedMotion()) { setOpenness(0); return; }
       const start = openness;
       anim = tween(stage, { duration: 500, ease: EASE.lock, onUpdate: (k) => setOpenness(start * (1 - k)) });
     },
