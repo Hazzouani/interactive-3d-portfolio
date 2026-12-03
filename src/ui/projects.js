@@ -30,6 +30,7 @@ function tile(project) {
 export function renderProjectDetail(id, { headingLevel = 2 } = {}) {
   if (!getProject(id)) return h('div');
   const fields = getProjectFields(id);
+  const lead = fields.find((f) => f.kind === 'lead');
   const short = fields.filter((f) => f.kind === 'text' || f.kind === 'list' || f.kind === 'number');
   const long = fields.filter((f) => f.kind === 'long');
   const links = fields.filter((f) => f.kind === 'link');
@@ -40,6 +41,7 @@ export function renderProjectDetail(id, { headingLevel = 2 } = {}) {
     // facet pattern as the project's tile, so tile and detail clearly belong together.
     h('div', { class: 'project-detail__cover' },
       cover ? h('img', { src: cover.src, alt: cover.alt, decoding: 'async' }) : facets(id)),
+    lead ? h('p', { class: 'project-detail__lead', text: lead.value }) : null,
     short.length ? h('dl', { class: 'facts' }, short.map((f) => h('div', { class: 'facts__row' },
       h('dt', { class: 'facts__label', text: f.label }),
       h('dd', { class: `facts__value${f.kind === 'number' ? ' facts__value--number' : ''}` },

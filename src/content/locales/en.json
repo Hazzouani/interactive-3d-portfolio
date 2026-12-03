@@ -55,7 +55,7 @@
       "intro": "How I work, and how I keep developing myself.",
       "blocks": [
         { "label": "Education", "text": "Software Developer, year 2, at Grafisch Lyceum Rotterdam." },
-        { "label": "How I work", "text": "I often take the lead: I was the lead developer on most of my projects, including team projects. I split the work into small parts and finish them one at a time." },
+        { "label": "How I work", "text": "I've been the lead developer in a team of four, and I've built projects on my own from start to finish. Either way, I split the work into small parts and finish them one at a time." },
         { "label": "How I keep growing", "text": "I keep learning new things and improving my skills, and I keep pushing big ideas until they become real projects." },
         { "label": "Tools I work with", "text": "AI tools are part of how I build: Claude Code, Codex and Gemini. Git and GitHub for version control." }
       ]
@@ -101,39 +101,55 @@
     "usedIn": "Used in:",
     "descriptions": {
       "blender": "I make and animate 3D models in Blender, like the seven animated fishing rods in TideHaven.",
-      "unity": "I've been lead developer on two Unity games: TideHaven, a fishing game with NPC shops and sailable boats, and a puzzle game with mirrors and lasers.",
+      "unity": "I've built two games in Unity: TideHaven, a fishing game I led in a team of four, and a laser puzzle game I made on my own.",
       "git": "I use Git and GitHub to keep track of my changes and share my code. The code for this portfolio is on GitHub too.",
-      "ai-tools": "I build with these AI tools: they help me move faster and learn new things along the way.",
-      "csharp": "I write the game logic for my Unity games in C#, like the custom reflection logic that makes a laser bounce between mirrors.",
+      "ai-tools": "These AI tools help me turn my big ideas into reality: I'm not limited to my own skills anymore.",
+      "csharp": "I write the game logic for my Unity games in C#: the fishing and the boats in TideHaven, and the reflection logic that bounces the laser in my puzzle game.",
       "php": "I use PHP to build the server side of websites. On Ontkoking, a team project, I built the add-recipe page.",
-      "databases": "I plan a database with an ERD first, then build it. I designed the database for Ontkoking.",
+      "databases": "I design databases with ERDs, like the one for Ontkoking, where my add-recipe page saves every recipe to the database.",
       "html": "HTML is where every website I build starts, from an interactive storybook to a recipe site.",
       "css": "I give my sites their look with CSS, from the storybook pages of The Thief Who Stole Thunder to the add-recipe page on Ontkoking.",
-      "javascript": "I use JavaScript to make pages interactive: it's what turns The Thief Who Stole Thunder into an interactive storybook."
+      "javascript": "I use JavaScript to make pages interactive, like the mini-games in The Thief Who Stole Thunder: connecting the dots and shoveling sand."
     }
   },
   "projects": {
     "tidehaven": {
       "line": "A Unity fishing game with NPC shops, 7 animated Blender rods and sailable boats, built as a team",
-      "role": "Lead developer (team project)"
+      "description": "Players take a boat out to sea to catch fish. They sell their catch for coins and spend them on better boats and fishing-rod upgrades, so they can catch rarer fish.",
+      "role": "Lead developer in a team of 4",
+      "built": "I built the fishing rods, the map, how the boats work, the fishing mechanic, and the NPCs with their dialogue.",
+      "challenges": "The hardest part was getting all the colliders to work with each other and with the map, so nothing falls through anything else.",
+      "learned": "How colliders and physics work in Unity, and how to lead a team of four on one game."
     },
     "laser-puzzle": {
       "line": "A puzzle game where you rotate mirrors to bounce a laser to its target, with custom C# reflection logic",
-      "role": "Lead developer"
+      "description": "Three levels that get harder each time, with more obstacles, more mirrors and fakes that change how the map looks.",
+      "role": "Solo project: I built everything",
+      "challenges": "The hardest part was getting the reflections right, so the laser bounces off each mirror the way it should.",
+      "learned": "How to work out reflections in code, and how to make each level a bit harder than the last."
     },
     "thief-thunder": {
       "line": "An interactive storybook website for an original myth about Kavu, a fox spirit who steals the storm",
-      "role": "Lead developer"
+      "description": "Visitors scroll through an original myth told as a storybook, with small mini-games along the way, like connecting the dots and shoveling sand.",
+      "role": "Solo project: I built everything",
+      "challenges": "The hardest part was the little mini-games, like connecting the dots and shoveling sand. AI helped me build them.",
+      "learned": "How to make a story interactive with JavaScript, and how AI can help me build things I couldn't build on my own yet."
     },
     "ontkoking": {
       "line": "A PHP recipe site built as a team project",
-      "role": "Add-recipe page and database design (ERD)"
+      "description": "Visitors can add their own recipes and browse all the others.",
+      "role": "Add-recipe page and database design (ERD)",
+      "built": "On my add-recipe page you add the ingredients, the instructions and a picture. When you save, the recipe goes into the database and shows up on the main page.",
+      "challenges": "The hardest part was getting the recipes from the database to show up on the page.",
+      "learned": "How to use a database better: storing what someone fills in and showing it on a page."
     }
   },
   "fields": {
+    "description": "Description",
     "role": "Role",
     "tech": "Technologies",
     "period": "Period",
+    "built": "What I built",
     "challenges": "Challenges",
     "learned": "What I learned",
     "github": "GitHub",

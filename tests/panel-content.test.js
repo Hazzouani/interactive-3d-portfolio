@@ -4,13 +4,19 @@ import { cycle, getParts, getProjectFields, getProjects, getSkillGroups, getSkil
 describe('panel content (Phase 7)', () => {
   it('shows only project fields that have content (REQ-021)', () => {
     const fields = getProjectFields('tidehaven');
-    expect(fields.map((f) => f.key)).toEqual(['role', 'tech', 'period']);
-    expect(fields[0]).toMatchObject({ label: 'Role', value: 'Lead developer (team project)' });
-    expect(fields[1].value).toEqual(['Unity', 'C#', 'Blender']);
-    // No repos, demos, challenges or lessons yet: none of those fields appear.
+    expect(fields.map((f) => f.key)).toEqual(['description', 'role', 'tech', 'period', 'built', 'challenges', 'learned']);
+    expect(fields.find((f) => f.key === 'role')).toMatchObject({ label: 'Role', value: 'Lead developer in a team of 4' });
+    expect(fields.find((f) => f.key === 'tech').value).toEqual(['Unity', 'C#', 'Blender']);
+    expect(fields.find((f) => f.key === 'built').label).toBe('What I built');
+    // Solo projects have no "What I built" section, and no project has a repo or demo yet.
+    expect(getProjectFields('laser-puzzle').map((f) => f.key)).not.toContain('built');
     for (const project of getProjects()) {
-      expect(getProjectFields(project.id).some((f) => ['github', 'demo', 'challenges', 'learned'].includes(f.key))).toBe(false);
+      expect(getProjectFields(project.id).some((f) => ['github', 'demo'].includes(f.key))).toBe(false);
     }
+  });
+
+  it('keeps the Ontkoking role exactly as Hicham worded it (REQ-020b)', () => {
+    expect(getProjectFields('ontkoking').find((f) => f.key === 'role').value).toBe('Add-recipe page and database design (ERD)');
   });
 
   it('returns no fields for an unknown or hidden project', () => {
@@ -71,7 +77,7 @@ describe('panel content (Phase 7)', () => {
 
   it('treats empty or missing optional text as absent', () => {
     expect(maybe('parts.rightArm.intro')).toBeTruthy();
-    expect(maybe('projects.tidehaven.challenges')).toBeUndefined();
+    expect(maybe('projects.laser-puzzle.built')).toBeUndefined();
     expect(maybe('does.not.exist')).toBeUndefined();
     expect(tf('panel.next', { number: '04', label: 'Right arm' })).toBe('Next: 04 Right arm');
   });

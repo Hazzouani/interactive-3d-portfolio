@@ -85,9 +85,11 @@ export function getProjectFields(id) {
   if (!project) return [];
   const text = (k) => maybe(`projects.${id}.${k}`);
   const fields = [
+    { key: 'description', kind: 'lead', value: text('description') },
     { key: 'role', kind: 'text', value: text('role') },
     { key: 'tech', kind: 'list', value: project.tech?.length ? project.tech : undefined },
     { key: 'period', kind: 'number', value: project.period || undefined },
+    { key: 'built', kind: 'long', value: text('built') },
     { key: 'challenges', kind: 'long', value: text('challenges') },
     { key: 'learned', kind: 'long', value: text('learned') },
     { key: 'github', kind: 'link', value: project.links?.github || undefined },
