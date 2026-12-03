@@ -8,6 +8,7 @@ export function readTokens(el = document.documentElement) {
   const get = (name) => css.getPropertyValue(name).trim();
   return {
     bg: get('--color-bg'), floor: get('--color-floor'), facet: get('--model-facet-base'),
+    skin: get('--model-skin'), shirt: get('--model-shirt'), pants: get('--model-pants'),
     glassEdge: get('--model-glass-edge'), outline: get('--model-outline'),
     accent: get('--color-accent'), lineControl: get('--color-line-control'),
   };

@@ -25,6 +25,9 @@
   /* 3D */
   --model-facet-base: #2a2f38;
   --model-facet-light: #4a515d;
+  --model-skin: #b98a6e;   /* face, neck and hands (DEC-056) */
+  --model-shirt: #3b414c;  /* the long-sleeve shirt, a lighter charcoal */
+  --model-pants: #1c2027;  /* the pants, a deeper black */
   --model-glass-edge: #636d7c;
   --model-outline: #2f6bff;
 
