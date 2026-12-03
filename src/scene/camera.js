@@ -40,9 +40,9 @@ export function setViewOffset(camera, px, py = 0) {
   camera.updateProjectionMatrix();
 }
 
-/** The figure's size in metres, with the glass head and the A-pose arms
- *  (hand to hand, measured on screen in Phase 9). */
-export const FIGURE = Object.freeze({ height: 1.86, width: 1.4 });
+/** The figure's size in metres: Hicham's model, arms down (DEC-049)
+ *  (hand to hand 0.69 m, plus a margin). */
+export const FIGURE = Object.freeze({ height: 1.9, width: 0.72 });
 
 /** The part of the screen the figure may use in the overview: below the name,
  *  contact and sound toggle, above the hint and controls (and the phone bar). */

@@ -1,13 +1,15 @@
 import * as THREE from 'three';
 
 /** The dashed assembly line from a part's socket to the slid-out part, with
- *  measurement ticks, plus a dashed "ghost" of the part in its socket
- *  (Design System §6). Decoration only: never a click target. */
+ *  measurement ticks, plus a faint "ghost" of the part in its socket
+ *  (Design System §6). Decoration only: never a click target. The ghost is a
+ *  see-through copy of the part: on Hicham's detailed model, dashed edges
+ *  broke up into scattered dots (DEC-050). */
 export function createAssembly(stage, registry) {
   const { scene, tokens } = stage;
   const lineMaterial = new THREE.LineDashedMaterial({ color: tokens.accent ?? tokens.outline, dashSize: 0.014, gapSize: 0.01 });
   const tickMaterial = new THREE.LineBasicMaterial({ color: tokens.accent ?? tokens.outline });
-  const ghostMaterial = new THREE.LineDashedMaterial({ color: tokens.lineControl, dashSize: 0.01, gapSize: 0.008, transparent: true, opacity: 0.8 });
+  const ghostMaterial = new THREE.MeshBasicMaterial({ color: tokens.lineControl, transparent: true, opacity: 0.22, depthWrite: false });
 
   const group = new THREE.Group();
   group.name = 'assembly';
@@ -39,10 +41,10 @@ export function createAssembly(stage, registry) {
     const inverse = part.object.matrixWorld.clone().invert();
     part.object.traverse((o) => {
       if (!o.isMesh || o.userData.isOutline) return; // the outline hulls are copies of the part's meshes (BUG-007)
-      const lines = noRaycast(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 30), ghostMaterial));
-      lines.applyMatrix4(inverse.clone().multiply(o.matrixWorld));
-      lines.computeLineDistances();
-      ghost.add(lines);
+      // Shares the part's geometry, so it costs no memory (and must not be disposed).
+      const copy = noRaycast(new THREE.Mesh(o.geometry, ghostMaterial));
+      copy.applyMatrix4(inverse.clone().multiply(o.matrixWorld));
+      ghost.add(copy);
     });
     ghost.position.copy(part.rest.position);
     ghost.quaternion.copy(part.rest.quaternion);
@@ -92,7 +94,6 @@ export function createAssembly(stage, registry) {
       active.line.geometry.dispose(); active.ticks.geometry.dispose();
       group.remove(active.line, active.ticks);
       active.ghost.removeFromParent();
-      active.ghost.traverse((o) => o.geometry?.dispose());
       active = null;
     },
     /** For the readout label: where the middle of the line is and how long it is. */
