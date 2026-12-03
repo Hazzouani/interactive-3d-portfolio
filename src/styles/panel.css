@@ -101,6 +101,10 @@
 .blocks__item:last-child { border-bottom: 1px solid var(--color-line); }
 .blocks__label { margin: 0 0 4px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--color-text-2); }
 .blocks__text { margin: 0; font-size: 16px; line-height: 26px; color: var(--color-text); max-width: 64ch; }
+.part-body { display: flex; flex-direction: column; flex: 1 0 auto; }
+.credit { margin: 24px 0 0; font-size: 12px; line-height: 18px; color: var(--color-text-3); }
+.credit a { color: inherit; text-underline-offset: 2px; }
+.credit a:hover { color: var(--color-accent); }
 
 /* ---------- Skill scale and detail card (design 4B) ---------- */
 .skills { display: flex; flex-direction: column; flex: 1 0 auto; }

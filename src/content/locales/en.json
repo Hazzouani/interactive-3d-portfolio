@@ -19,6 +19,10 @@
     "panelNav": "More sections",
     "newTab": "(opens in a new tab)"
   },
+  "credits": {
+    "brain": "3D brain model:",
+    "by": "by"
+  },
   "nav": {
     "label": "Sections"
   },

@@ -1,4 +1,4 @@
-import { cycle, getPart, getParts, getProject, getProjects, maybe, t, tf } from '../content/index.js';
+import { cycle, getPart, getParts, getProject, getProjects, getSite, maybe, t, tf } from '../content/index.js';
 import { h, icon, partLabel, replay } from './dom.js';
 import { renderBlocks } from './blocks.js';
 import { renderSkills } from './skills.js';
@@ -8,9 +8,13 @@ import { projectHref, renderProjectDetail, renderProjectGrid } from './projects.
  *  3D panel and the 2D version. */
 export function renderPartBody(partId) {
   const part = getPart(partId);
-  if (part?.panel === 'blocks') return renderBlocks(partId);
-  if (part?.panel === 'skills') return renderSkills(partId);
-  return renderProjectGrid();
+  const body = part?.panel === 'blocks' ? renderBlocks(partId) : part?.panel === 'skills' ? renderSkills(partId) : renderProjectGrid();
+  const credits = (getSite().credits ?? []).filter((c) => c.part === partId);
+  if (!credits.length) return body;
+  // Models by other people are credited where they're used (CC BY, DEC-051).
+  const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text, h('span', { class: 'visually-hidden', text: ` ${t('a11y.newTab')}` }));
+  return h('div', { class: 'part-body' }, body, credits.map((c) => h('p', { class: 'credit' },
+    `${t(`credits.${c.part}`)} `, link(c.url, c.title), ` ${t('credits.by')} `, link(c.authorUrl, c.author), ' (', link(c.licenseUrl, c.license), ')')));
 }
 
 /** The content panel (Design System §6): a floating white card on the right
