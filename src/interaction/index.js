@@ -105,7 +105,7 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
     const focusKey = `${state.mode}:${state.selected}`;
     if (focusKey !== lastFocusKey) {
       lastFocusKey = focusKey;
-      camera.setView(computeView(state, centers, stage.size.width));
+      camera.setView(computeView(state, centers, stage.size.width, stage.size.height));
     } else if (action?.type === 'reset') {
       camera.reset(); // "Reset view" in the overview undoes any rotation or zoom
     }

@@ -55,20 +55,33 @@ export function createCallouts(stage, doc = document) {
     }
   };
 
+  /** The right edge labels must stay left of: the open panel (from 768 px), else the screen. */
+  const rightLimit = () => {
+    const { width } = stage.size;
+    const panel = doc.getElementById('panel');
+    if (width < 768 || !panel?.classList.contains('is-open')) return width;
+    return Math.min(width, panel.getBoundingClientRect().left);
+  };
+
   const layout = () => {
     const mid = toScreen(center);
+    const limit = rightLimit();
     for (const item of items.values()) {
       const p = toScreen(item.data.anchor());
       const show = p.visible;
-      const side = item.data.side ?? (p.x >= mid.x ? 1 : -1);
-      const knee = { x: p.x + side * 36, y: p.y - 36 };
-      const end = { x: knee.x + side * 44, y: knee.y };
+      const w = item.label.offsetWidth;
+      const shape = (side) => {
+        const knee = { x: p.x + side * 36, y: p.y - 36 };
+        const end = { x: knee.x + side * 44, y: knee.y };
+        return { side, knee, end, x: side > 0 ? end.x + 8 : end.x - 8 - w };
+      };
+      let s = shape(item.data.side ?? (p.x >= mid.x ? 1 : -1));
+      // A label that would run under the panel goes to the other side (T09.3).
+      if (s.side > 0 && s.x + w > limit - 8) s = shape(-1);
+      const { knee, end } = s;
       item.line.setAttribute('points', `${p.x},${p.y} ${knee.x},${knee.y} ${end.x},${end.y}`);
       item.dot.setAttribute('cx', p.x); item.dot.setAttribute('cy', p.y);
-      const w = item.label.offsetWidth;
-      const { width } = stage.size;
-      let x = side > 0 ? end.x + 8 : end.x - 8 - w;
-      x = Math.max(8, Math.min(width - w - 8, x));
+      const x = Math.max(8, Math.min(limit - w - 8, s.x));
       item.label.style.transform = `translate(${Math.round(x)}px, ${Math.round(end.y - 10)}px)`;
       for (const el of [item.line, item.dot, item.label]) el.style.visibility = show ? '' : 'hidden';
     }

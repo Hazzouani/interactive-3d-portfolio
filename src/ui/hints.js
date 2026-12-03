@@ -10,7 +10,7 @@ import { h } from './dom.js';
 export function createHints(store, { doc = document, delay = 4000 } = {}) {
   const touch = typeof matchMedia === 'function' && matchMedia('(hover: none)').matches;
   const start = h('p', { class: 'hint hint--start', 'aria-hidden': 'true', text: t(touch ? 'hints.startTouch' : 'hints.start') });
-  const explode = h('p', { class: 'hint hint--explode', 'aria-hidden': 'true', text: t('hints.explode') });
+  const explode = h('p', { class: 'hint hint--explode', 'aria-hidden': 'true', text: t(touch ? 'hints.explodeTouch' : 'hints.explode') });
   doc.querySelector('.chrome').append(start, explode);
 
   let done = false;

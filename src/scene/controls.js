@@ -19,7 +19,7 @@ export function createControls(stage, { idleReturnMs = 6000 } = {}) {
   controls.addEventListener('change', stage.invalidate);
   stage.addUpdater(() => controls.enabled && controls.update());
 
-  let home = { position: DEFAULT_VIEW.position.clone(), target: DEFAULT_VIEW.target.clone(), offsetPx: 0 };
+  let home = { position: DEFAULT_VIEW.position.clone(), target: DEFAULT_VIEW.target.clone(), offsetPx: 0, offsetPy: 0 };
   let moving = null;
   let idleTimer = 0;
 
@@ -54,7 +54,7 @@ export function createControls(stage, { idleReturnMs = 6000 } = {}) {
     moving?.cancel();
     clearTimeout(idleTimer);
     stopMomentum();
-    const from = { position: camera.position.clone(), target: controls.target.clone(), offsetPx: camera.userData.offsetPx ?? 0 };
+    const from = { position: camera.position.clone(), target: controls.target.clone(), offsetPx: camera.userData.offsetPx ?? 0, offsetPy: camera.userData.offsetPy ?? 0 };
     controls.enabled = false;
     // Open the limits while moving; set the real ones when we arrive.
     Object.assign(controls, { minDistance: 0, maxDistance: Infinity, minAzimuthAngle: -Infinity, maxAzimuthAngle: Infinity, minPolarAngle: 0, maxPolarAngle: Math.PI });
@@ -63,7 +63,7 @@ export function createControls(stage, { idleReturnMs = 6000 } = {}) {
       camera.position.lerpVectors(from.position, view.position, k);
       controls.target.lerpVectors(from.target, view.target, k);
       camera.lookAt(controls.target);
-      setViewOffset(camera, from.offsetPx + ((view.offsetPx ?? 0) - from.offsetPx) * k);
+      setViewOffset(camera, from.offsetPx + ((view.offsetPx ?? 0) - from.offsetPx) * k, from.offsetPy + ((view.offsetPy ?? 0) - from.offsetPy) * k);
     };
     if (prefersReducedMotion()) {
       const handle = { active: true, cancelled: false, cancel() { handle.cancelled = true; handle.active = false; } };

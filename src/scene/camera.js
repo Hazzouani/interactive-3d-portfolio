@@ -15,24 +15,68 @@ export function createCamera(aspect) {
   return camera;
 }
 
-/** Keep the whole figure in view on narrow (portrait) screens by widening the
- *  vertical field of view when the aspect ratio drops below 1. Re-applies the
- *  horizontal view offset (used to make room for the content panel). */
+/** The vertical field of view for a screen shape: wider on narrow (portrait)
+ *  screens, so close-ups of a part keep their sides in view. */
+export const fovFor = (aspect) => (aspect < 1 ? Math.min(DEFAULT_VIEW.fov / aspect ** 0.6, 52) : DEFAULT_VIEW.fov);
+
+/** Applies the field of view for this screen and re-applies the view offsets
+ *  (the room for the content panel, and the vertical centering). */
 export function fitCamera(camera, width, height) {
   camera.aspect = width / height;
-  camera.fov = camera.aspect < 1 ? Math.min(DEFAULT_VIEW.fov / camera.aspect ** 0.6, 52) : DEFAULT_VIEW.fov;
+  camera.fov = fovFor(camera.aspect);
   camera.userData.size = { width, height };
-  setViewOffset(camera, camera.userData.offsetPx ?? 0);
+  setViewOffset(camera, camera.userData.offsetPx ?? 0, camera.userData.offsetPy ?? 0);
 }
 
-/** Shifts the picture left by `px` without moving the camera, so the focused
- *  part sits in the space left of the panel (Design System §4). */
-export function setViewOffset(camera, px) {
+/** Shifts the picture without moving the camera: left by `px`, so the focused
+ *  part sits in the space left of the panel (Design System §4), and up by `py`,
+ *  so the figure sits in the middle of the space between header and controls. */
+export function setViewOffset(camera, px, py = 0) {
   camera.userData.offsetPx = px;
+  camera.userData.offsetPy = py;
   const size = camera.userData.size;
-  if (size && Math.abs(px) > 0.5) camera.setViewOffset(size.width, size.height, px, 0, size.width, size.height);
+  if (size && (Math.abs(px) > 0.5 || Math.abs(py) > 0.5)) camera.setViewOffset(size.width, size.height, px, py, size.width, size.height);
   else camera.clearViewOffset();
   camera.updateProjectionMatrix();
+}
+
+/** The figure's size in metres, with the glass head and the A-pose arms
+ *  (hand to hand, measured on screen in Phase 9). */
+export const FIGURE = Object.freeze({ height: 1.86, width: 1.4 });
+
+/** The part of the screen the figure may use in the overview: below the name,
+ *  contact and sound toggle, above the hint and controls (and the phone bar). */
+export const overviewBand = (width) => (width < 768 ? { top: 104, bottom: 132 } : { top: 92, bottom: 76 });
+
+/** The overview and explode framing for a screen (Design System §9, DEC-043).
+ *  Portrait screens move the camera closer, so the figure fills the band
+ *  instead of floating small in the middle; short landscape screens move it
+ *  back so the figure fits between header and controls. Large landscape
+ *  screens keep the approved desktop framing. */
+export function overviewView(width, height, { explode = false } = {}) {
+  const target = DEFAULT_VIEW.target.clone();
+  const toCamera = DEFAULT_VIEW.position.clone().sub(target);
+  const base = toCamera.length() * (explode ? 1.15 : 1);
+  toCamera.normalize();
+  if (!(width > 0 && height > 0)) {
+    const position = explode ? target.clone().lerp(DEFAULT_VIEW.position, 1.15) : DEFAULT_VIEW.position.clone();
+    return { target, position, offsetPx: 0, offsetPy: 0 };
+  }
+  const aspect = width / height;
+  const t = Math.tan(THREE.MathUtils.degToRad(fovFor(aspect)) / 2);
+  const band = overviewBand(width);
+  const bandHeight = Math.max(120, height - band.top - band.bottom);
+  const fill = explode ? 0.74 : 0.9;
+  const spread = explode ? 1.25 : 1; // the parts spread out when exploded; labels clamp to the screen
+  const fitted = Math.max((FIGURE.height * height) / (2 * t * fill * bandHeight), (FIGURE.width * spread) / (2 * t * aspect * fill));
+  const distance = !explode && aspect < 1 ? fitted : Math.max(base, fitted);
+  if (Math.abs(distance - base) <= 1e-3) {
+    // No re-framing needed: the approved desktop positions, exactly as before.
+    const position = explode ? target.clone().lerp(DEFAULT_VIEW.position, 1.15) : DEFAULT_VIEW.position.clone();
+    return { target, position, offsetPx: 0, offsetPy: 0 };
+  }
+  const offsetPy = Math.round(height / 2 - (band.top + height - band.bottom) / 2);
+  return { target, position: target.clone().addScaledVector(toCamera, distance), offsetPx: 0, offsetPy };
 }
 
 /** How much room the panel takes on this screen (Design System §4 and §9). */

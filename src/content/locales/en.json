@@ -185,6 +185,7 @@
     "start": "Click a part to explore",
     "startTouch": "Tap a part to explore",
     "explode": "Click a part to open it · E or Esc to reassemble",
+    "explodeTouch": "Tap a part to open it · Tap Explode all again to reassemble",
     "open": "Open",
     "brainLoading": "brain {p}%"
   }

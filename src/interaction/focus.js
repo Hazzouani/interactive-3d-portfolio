@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { DEFAULT_VIEW, panelOffsetPx } from '../scene/camera.js';
+import { overviewView, panelOffsetPx } from '../scene/camera.js';
 
 const deg = THREE.MathUtils.degToRad;
 
@@ -21,13 +21,10 @@ const viewAround = (target, { azimuth, elevation, distance }) => ({
 });
 
 /** centers: id -> function returning the world point to look at when selected. */
-export function computeView(state, centers, width) {
-  if (state.mode === 'exploded') {
-    const position = DEFAULT_VIEW.target.clone().lerp(DEFAULT_VIEW.position, 1.15);
-    return { target: DEFAULT_VIEW.target.clone(), position, offsetPx: 0 };
-  }
+export function computeView(state, centers, width, height) {
+  if (state.mode === 'exploded') return overviewView(width, height, { explode: true });
   if (state.mode === 'selected' && centers[state.selected]) {
-    return { ...viewAround(centers[state.selected](), PART_VIEWS[state.selected]), offsetPx: panelOffsetPx(width) };
+    return { ...viewAround(centers[state.selected](), PART_VIEWS[state.selected]), offsetPx: panelOffsetPx(width), offsetPy: 0 };
   }
-  return { target: DEFAULT_VIEW.target.clone(), position: DEFAULT_VIEW.position.clone(), offsetPx: 0 };
+  return overviewView(width, height);
 }

@@ -234,6 +234,7 @@
   border: 1px solid var(--color-line); border-radius: 3px;
 }
 .button[aria-pressed='true'] .kbd { color: var(--color-accent); border-color: currentColor; }
+@media (hover: none) { .kbd { display: none; } } /* no keyboard hint on touch screens */
 
 /* With a panel open the controls step aside (Close does what Reset does), and
    the contact links move left of the panel so they stay visible (REQ-024). */

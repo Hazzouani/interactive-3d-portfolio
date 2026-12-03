@@ -41,3 +41,49 @@ describe('lock easing', () => {
     expect(EASE.lock(1)).toBe(1);
   });
 });
+
+describe('responsive framing (Phase 9, DEC-043)', () => {
+  it('keeps the approved desktop framing on large landscape screens', async () => {
+    const { overviewView, DEFAULT_VIEW } = await import('../src/scene/camera.js');
+    for (const [w, h] of [[1440, 900], [1920, 1080], [1280, 800], [1024, 768]]) {
+      const view = overviewView(w, h);
+      expect(view.position.toArray()).toEqual(DEFAULT_VIEW.position.toArray());
+      expect(view.offsetPy).toBe(0);
+    }
+  });
+
+  it('moves closer on portrait screens and centres the figure between header and controls', async () => {
+    const { overviewView, DEFAULT_VIEW, FIGURE, fovFor, overviewBand } = await import('../src/scene/camera.js');
+    const THREE = await import('three');
+    for (const [w, h] of [[360, 640], [390, 844], [768, 1024]]) {
+      const view = overviewView(w, h);
+      const distance = view.position.distanceTo(view.target);
+      expect(distance).toBeLessThan(DEFAULT_VIEW.position.distanceTo(DEFAULT_VIEW.target));
+      // The figure fills up to 90% of the band: less where the arms' width sets the limit.
+      const band = overviewBand(w);
+      const px = (FIGURE.height / (2 * distance * Math.tan(THREE.MathUtils.degToRad(fovFor(w / h)) / 2))) * h;
+      expect(px / (h - band.top - band.bottom)).toBeLessThanOrEqual(0.9 + 1e-9);
+      expect(px / (h - band.top - band.bottom)).toBeGreaterThan(0.6);
+      expect(view.offsetPy).toBe(Math.round(h / 2 - (band.top + h - band.bottom) / 2));
+    }
+  });
+
+  it('moves back on short landscape screens so the figure fits', async () => {
+    const { overviewView, DEFAULT_VIEW } = await import('../src/scene/camera.js');
+    const view = overviewView(844, 390);
+    expect(view.position.distanceTo(view.target)).toBeGreaterThan(DEFAULT_VIEW.position.distanceTo(DEFAULT_VIEW.target));
+  });
+});
+
+describe('responsive framing keeps the arms on screen', () => {
+  it('fits the A-pose width on tall, narrow phones', async () => {
+    const { overviewView, FIGURE, fovFor } = await import('../src/scene/camera.js');
+    const THREE = await import('three');
+    for (const [w, h] of [[390, 844], [360, 800], [375, 812]]) {
+      const view = overviewView(w, h);
+      const d = view.position.distanceTo(view.target);
+      const visibleWidth = 2 * d * Math.tan(THREE.MathUtils.degToRad(fovFor(w / h)) / 2) * (w / h);
+      expect(FIGURE.width / visibleWidth).toBeLessThanOrEqual(0.9 + 1e-9);
+    }
+  });
+});

@@ -118,5 +118,26 @@ export function createPanel(store, { doc = document, container = doc.querySelect
 
   store.subscribe(render);
   render(store.get());
+  // On phones the panel covers the screen, so it behaves as a modal dialog:
+  // Tab stays inside it until it's closed with × or Esc (User Flow §5, T09.4).
+  // On larger screens it's a non-modal region beside the figure.
+  const phone = typeof matchMedia === 'function' ? matchMedia('(max-width: 767px)') : null;
+  const applyRole = () => {
+    if (phone?.matches) { root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); }
+    else { root.removeAttribute('role'); root.removeAttribute('aria-modal'); }
+  };
+  phone?.addEventListener?.('change', applyRole);
+  applyRole();
+  root.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || !phone?.matches || !isOpen) return;
+    const items = [...root.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((el) => el.getClientRects().length > 0);
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    const inList = items.includes(doc.activeElement);
+    if (e.shiftKey && (doc.activeElement === first || !inList)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (doc.activeElement === last || !inList)) { e.preventDefault(); first.focus(); }
+  });
+
   return { root, render, get isOpen() { return isOpen; } };
 }
