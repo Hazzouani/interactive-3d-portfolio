@@ -4,9 +4,10 @@ import * as THREE from 'three';
 export const SHELL_OPACITY = 0.88;
 
 /** The model file marks its color regions with these material names (DEC-056);
- *  the colors themselves are CSS tokens. Anything else (hair, shoes, the brain)
- *  is the dark facet. */
-const REGIONS = { hicham_skin: 'skin', hicham_shirt: 'shirt', hicham_pants: 'pants' };
+ *  the colors themselves are CSS tokens. `serial_text` is the lettering on the
+ *  serial plate (REQ-070). Anything else (hair, shoes, the brain, the plate
+ *  itself) is the dark facet. */
+const REGIONS = { hicham_skin: 'skin', hicham_shirt: 'shirt', hicham_pants: 'pants', serial_text: 'serialText' };
 
 /** Gives the model its look (Design System §5). The colors come from the CSS
  *  tokens; the model file only names the regions (its own colors don't matter). */
