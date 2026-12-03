@@ -1,8 +1,9 @@
-/** Opt-in sound (REQ-068): a soft click when a part locks into place and a low
- *  slide when one moves out. Off by default. The sounds are made in the
- *  browser with the Web Audio API (no audio files), so they're self-made, tiny,
- *  and need no license. Audio only starts after the visitor turns it on, which
- *  is also what browsers require before playing sound. */
+/** Sound (REQ-068): a soft click when a part locks into place and a low slide
+ *  when one moves out. On by default since DEC-048; the start screen and the
+ *  toggle turn it off. The sounds are made in the browser with the Web Audio API
+ *  (no audio files), so they're self-made, tiny, and need no license. Browsers
+ *  only play audio after a click or tap, so nothing sounds before Enter (or, on a
+ *  direct link, before the first click). */
 
 const VOLUME = 0.6;
 /** The same sound within this many ms plays once (five parts locking together = one click). */
@@ -11,11 +12,11 @@ export const REPEAT_GAP_MS = 90;
 /** True when a sound may play now, given when it last played. */
 export const shouldPlay = (now, last, gap = REPEAT_GAP_MS) => last == null || now - last >= gap;
 
-export function createSound() {
+export function createSound({ enabled: initial = true } = {}) {
   let ctx = null;
   let out = null;
   let noise = null;
-  let enabled = false;
+  let enabled = initial;
   const last = {};
   const listeners = new Set();
 

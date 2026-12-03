@@ -68,7 +68,7 @@ export function createLoadingScreen({ doc = document, onChoose2D, slowAfter = 12
     'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0',
   }, h('span', { text: t('loading.label') }), counter);
 
-  let soundOn = false;
+  let soundOn = true; // DEC-048: sound is on unless the visitor picks off
   const soundButtons = [false, true].map((on) => h('button', {
     type: 'button', class: 'loading__sound-option', 'aria-pressed': String(on === soundOn),
     text: t(on ? 'start.soundOn' : 'start.soundOff'),

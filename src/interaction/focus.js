@@ -21,8 +21,8 @@ const viewAround = (target, { azimuth, elevation, distance }) => ({
 });
 
 /** centers: id -> function returning the world point to look at when selected.
- *  cover: on phones, how many pixels the peek bar covers at the bottom (DEC-045);
- *  the part is framed in the space between the header and the bar. */
+ *  cover: on phones, how many pixels the panel card covers at the bottom (DEC-046);
+ *  the part is framed in the space between the header and the card. */
 export function computeView(state, centers, width, height, { cover = 0 } = {}) {
   if (state.mode === 'exploded') return overviewView(width, height, { explode: true });
   if (state.mode === 'selected' && centers[state.selected]) {

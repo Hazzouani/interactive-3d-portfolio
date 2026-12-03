@@ -31,11 +31,9 @@ export function createPanel(store, { doc = document, container = doc.querySelect
   const prev = h('a', { class: 'panel__step panel__step--prev' });
   const next = h('a', { class: 'panel__step panel__step--next' });
   const footer = h('nav', { class: 'panel__footer', 'aria-label': t('a11y.panelNav') }, prev, next);
-  // Phones (DEC-045): the panel opens as a small peek bar over the figure; "Read"
-  // grows it to show the content, "Show less" shrinks it again.
-  body.id = 'panel-body';
-  const read = h('button', { type: 'button', class: 'button panel__read', 'aria-controls': 'panel-body', 'aria-expanded': 'false', onclick: () => setReading(!reading) });
-  const root = h('section', { class: 'panel', id: 'panel', 'aria-labelledby': 'panel-title' }, close, scroller, read, footer);
+  // On phones the panel is a floating card over the lower part of the screen,
+  // with the figure framed above it (DEC-046).
+  const root = h('section', { class: 'panel', id: 'panel', 'aria-labelledby': 'panel-title' }, close, scroller, footer);
   root.inert = true;
   container.append(root);
 
@@ -77,23 +75,14 @@ export function createPanel(store, { doc = document, container = doc.querySelect
   let key = '';
   let isOpen = false;
   let opener = null;
-  let reading = false;
   const phone = typeof matchMedia === 'function' ? matchMedia('(max-width: 767px)') : null;
 
   // How much of the screen the panel covers at the bottom on phones, so the
-  // camera can frame the part above it (DEC-045). 0 when closed or on larger screens.
+  // camera can frame the part above it (DEC-046). 0 when closed or on larger screens.
   const reportCover = () => {
     if (!onCover) return;
     const view = doc.defaultView;
     onCover(phone?.matches && isOpen && view ? view.innerHeight - root.offsetTop : 0);
-  };
-  const setReading = (on) => {
-    reading = on;
-    root.classList.toggle('is-reading', on);
-    read.setAttribute('aria-expanded', String(on));
-    read.replaceChildren(h('span', { text: t(on ? 'panel.less' : 'panel.read') }), icon(on ? 'down' : 'up', 16));
-    if (on) scroller.scrollTop = 0;
-    reportCover();
   };
   if (typeof ResizeObserver === 'function') new ResizeObserver(reportCover).observe(root);
 
@@ -106,9 +95,6 @@ export function createPanel(store, { doc = document, container = doc.querySelect
     const prevKey = key;
 
     if (open && nextKey !== key) {
-      // A part opens as a peek bar; a project (or a direct link to one) is content, so it opens read.
-      if (!wasOpen) setReading(Boolean(state.project));
-      else if (state.project && !reading) setReading(true);
       key = nextKey;
       fill(state);
       scroller.scrollTop = 0;
@@ -143,12 +129,11 @@ export function createPanel(store, { doc = document, container = doc.querySelect
     }
   }
 
-  setReading(false);
   store.subscribe(render);
   render(store.get());
-  // The panel is a non-modal region on every screen: on phones the figure and the
-  // 01–06 bar stay visible around the peek bar (DEC-045 replaces the phone dialog of DEC-043).
+  // The panel is a non-modal region on every screen: on phones the figure stays
+  // visible above the card (DEC-046 replaces the full-screen dialog of DEC-043).
   phone?.addEventListener?.('change', reportCover);
 
-  return { root, render, get isOpen() { return isOpen; }, get reading() { return reading; }, setReading };
+  return { root, render, get isOpen() { return isOpen; } };
 }

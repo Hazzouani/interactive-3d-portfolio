@@ -101,3 +101,11 @@ describe('what the loading outline shows (DEC-042)', () => {
     expect(shownProgress({ startedAt: 0, minDuration: 0, now: 10, real: 0.42 })).toBe(0.42);
   });
 });
+
+describe('sound default (DEC-048)', () => {
+  it('is on unless the visitor turns it off', async () => {
+    const { createSound } = await import('../src/audio/sound.js');
+    expect(createSound().enabled).toBe(true);
+    expect(createSound({ enabled: false }).enabled).toBe(false);
+  });
+});

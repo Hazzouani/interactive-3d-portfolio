@@ -58,7 +58,6 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
     return out;
   };
 
-  let touchPreview = false;
   const calloutFor = (id, extra = {}) => {
     if (!registry.parts.has(id)) return null; // a part missing from the model has no callout
     const part = getPart(id);
@@ -84,7 +83,7 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
     else {
       if (state.mode === 'selected') list.push(calloutFor(state.selected, state.selected === 'brain' && brainProgress != null ? { name: fill(t('hints.brainLoading'), { p: Math.round(brainProgress * 100) }) } : {}));
       if (state.hovered && state.hovered !== state.selected) {
-        list.push(calloutFor(state.hovered, touchPreview ? { chip: t('hints.open'), onChip: () => store.dispatch({ type: 'select', part: state.hovered, force: true }) } : {}));
+        list.push(calloutFor(state.hovered));
       }
     }
     if (state.selected === 'rightArm' && (state.project || hoveredProject)) {
@@ -126,7 +125,6 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
     onHover(hit) {
       const project = hit?.project ?? null;
       if (project !== hoveredProject) { hoveredProject = project; render(store.get()); }
-      touchPreview = false;
       store.dispatch({ type: 'hover', part: hit?.part ?? null });
     },
     onTap(hit, pointerType) {
@@ -136,25 +134,15 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
         if (hit?.part) store.dispatch({ type: 'select', part: hit.part });
         return;
       }
-      // Touch (REQ-036): first tap previews, second tap (or "Open") selects.
-      if (!hit?.part) {
-        if (state.hovered) { touchPreview = false; store.dispatch({ type: 'hover', part: null }); }
-        else if (state.mode !== 'overview') store.dispatch({ type: 'back' });
-        return;
-      }
-      if (state.mode === 'exploded' || state.hovered === hit.part || state.selected === hit.part) {
-        touchPreview = false;
-        store.dispatch({ type: 'hover', part: null });
-        store.dispatch({ type: 'select', part: hit.part });
-      } else {
-        touchPreview = true;
-        store.dispatch({ type: 'hover', part: hit.part });
-        render(store.get());
-      }
+      // Touch opens a part with one tap, like a click (DEC-047; it replaced the
+      // preview tap of REQ-036). Tapping empty space while a part is open closes it.
+      store.dispatch({ type: 'hover', part: null });
+      if (hit?.part) store.dispatch({ type: 'select', part: hit.part });
+      else if (state.mode !== 'overview') store.dispatch({ type: 'back' });
     },
   });
 
-  // On phones the peek bar covers the bottom of the screen; reframe when its height changes (DEC-045).
+  // On phones the panel card covers the bottom of the screen; reframe when its height changes (DEC-046).
   let cover = 0;
   const setCover = (px) => {
     const next = Math.max(0, Math.round(px));
