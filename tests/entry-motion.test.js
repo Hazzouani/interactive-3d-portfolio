@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
+import { INTRO_DELAY_MS, INTRO_ORDER, INTRO_PART_MS, INTRO_STUDIO, introDuration, introEnd, introStart } from '../src/scene/intro.js';
+import { IDLE_AMPLITUDE, IDLE_PERIOD_MS, idleOffset } from '../src/scene/idle.js';
+import { CURSOR_LIGHT_RANGE, cursorLightOffset } from '../src/scene/cursorLight.js';
+import { REPEAT_GAP_MS, shouldPlay } from '../src/audio/sound.js';
+import { SWITCH_OFFSET_MS } from '../src/interaction/poses.js';
+
+describe('intro (DEC-039)', () => {
+  it('locks the body on under the head: torso first, then arms, then legs', () => {
+    expect(INTRO_ORDER.map(([id]) => id)).toEqual(['torso', 'leftArm', 'rightArm', 'leftLeg', 'rightLeg']);
+    const times = INTRO_ORDER.map(([, at]) => at);
+    expect([...times].sort((a, b) => a - b)).toEqual(times);
+  });
+
+  it('stays within 2.5 s from Enter to a white studio (Design System §8)', () => {
+    expect(introDuration()).toBeLessThanOrEqual(2500);
+    expect(introDuration()).toBe(INTRO_DELAY_MS + introEnd());
+    expect(introEnd()).toBeGreaterThanOrEqual(Math.max(...INTRO_ORDER.map(([, at]) => at)) + INTRO_PART_MS);
+    expect(introEnd()).toBeGreaterThanOrEqual(INTRO_STUDIO.at + INTRO_STUDIO.duration);
+  });
+
+  it('starts the torso below its socket and the limbs well out along their direction', () => {
+    const rest = new THREE.Vector3(0, 1.3, 0);
+    const torso = introStart(rest, new THREE.Vector3(0, 0, 1), 0.04, 'torso');
+    expect(torso.x).toBe(0);
+    expect(torso.y).toBeCloseTo(1.3 - 0.32);
+    const armRest = new THREE.Vector3(0.23, 1.45, 0);
+    const dir = new THREE.Vector3(0.97, 0.24, 0).normalize();
+    const arm = introStart(armRest, dir, 0.18, 'leftArm');
+    expect(arm.distanceTo(armRest)).toBeCloseTo(0.396);
+    expect(arm.x).toBeGreaterThan(armRest.x);
+  });
+});
+
+describe('idle motion (REQ-034)', () => {
+  it('rises and settles within the amplitude, once per period', () => {
+    expect(idleOffset(0)).toBe(0);
+    for (let t = 0; t < 20000; t += 137) expect(Math.abs(idleOffset(t))).toBeLessThanOrEqual(IDLE_AMPLITUDE + 1e-12);
+    expect(idleOffset(IDLE_PERIOD_MS / 4)).toBeCloseTo(IDLE_AMPLITUDE);
+    expect(idleOffset(1234 + IDLE_PERIOD_MS)).toBeCloseTo(idleOffset(1234));
+  });
+});
+
+describe('light follows the cursor (REQ-067)', () => {
+  it('shifts the key light with the pointer, never more than its range', () => {
+    expect(cursorLightOffset(0, 0)).toEqual({ x: 0, y: -0 });
+    expect(cursorLightOffset(1, -1)).toEqual({ x: CURSOR_LIGHT_RANGE.x, y: CURSOR_LIGHT_RANGE.y });
+    expect(cursorLightOffset(5, 5)).toEqual({ x: CURSOR_LIGHT_RANGE.x, y: -CURSOR_LIGHT_RANGE.y });
+  });
+});
+
+describe('sound (REQ-068)', () => {
+  it('plays the same sound once when it repeats within the gap', () => {
+    expect(shouldPlay(1000, undefined)).toBe(true);
+    expect(shouldPlay(1000 + REPEAT_GAP_MS - 1, 1000)).toBe(false);
+    expect(shouldPlay(1000 + REPEAT_GAP_MS, 1000)).toBe(true);
+  });
+});
+
+describe('switching parts (Design System §7)', () => {
+  it('starts the new part 200 ms after the previous one starts returning', () => {
+    expect(SWITCH_OFFSET_MS).toBe(200);
+  });
+});

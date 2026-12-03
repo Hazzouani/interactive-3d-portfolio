@@ -1,21 +1,65 @@
-/* Loading screen (black ink, Design System §2 "Black screens") */
+/* Loading and start screen (DEC-039): the glass head draws itself on black ink
+   (Design System §2 "Black screens", §6 Loader and Start screen). */
 .loading {
-  position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: var(--space-2);
-  background: var(--color-ink); color: var(--color-ink-text);
-  transition: opacity var(--dur-panel) var(--ease-in-out);
+  position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center;
+  padding: var(--margin); background: var(--color-ink); color: var(--color-ink-text); text-align: center;
+  transition: background-color var(--dur-panel) var(--ease-in-out);
 }
-.loading.is-done { opacity: 0; pointer-events: none; }
-.loading__meter { display: grid; justify-items: center; gap: var(--space-2); }
-.loading__counter { margin: 0; font-family: var(--font-mono); font-size: 56px; line-height: 1; font-variant-numeric: tabular-nums; }
-.loading__label { margin: 0; font-size: 14px; color: var(--color-ink-text-2); }
+.loading__head { width: 168px; height: 168px; }
+.loading__svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.loading__brain polygon { fill: transparent; stroke: var(--model-facet-light); stroke-width: 0.6; transition: fill 450ms var(--ease-out), stroke 450ms var(--ease-out); }
+.loading__track { fill: #fff; fill-opacity: 0; stroke: var(--model-facet-base); stroke-width: 1.25; stroke-linejoin: round; transition: fill-opacity 450ms var(--ease-out); }
+.loading__glass { fill: none; stroke: var(--color-line-control); stroke-width: 0.8; opacity: 0.25; transition: opacity 450ms var(--ease-out); }
+.loading__progress {
+  fill: none; stroke: var(--color-ink-accent); stroke-width: 1.25; stroke-linejoin: round;
+  stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 150ms linear, opacity 400ms var(--ease-out);
+}
+/* Ready: the outline is closed, the brain switches on, the glass shows. */
+.loading.is-ready .loading__brain polygon { stroke: transparent; }
+.loading.is-ready .loading__brain .tone-1 { fill: var(--model-facet-light); }
+.loading.is-ready .loading__brain .tone-2 { fill: var(--model-facet-base); }
+.loading.is-ready .loading__brain .tone-3 { fill: color-mix(in srgb, var(--model-facet-base), var(--model-facet-light)); }
+.loading.is-ready .loading__track { fill-opacity: 0.06; }
+.loading.is-ready .loading__glass { opacity: 1; }
+
+.loading__name { margin: 28px 0 0; font: 600 32px/1.2 var(--font-serif); letter-spacing: -0.01em; }
+.loading__role { margin: 6px 0 0; font-size: 14px; line-height: 20px; color: var(--color-ink-text-2); }
+.loading__slot { position: relative; width: min(320px, 100%); height: 88px; margin-top: 20px; }
+.loading__status, .loading__ready { position: absolute; inset: 0 0 auto; margin: 0; transition: opacity var(--dur-base) var(--ease-out), visibility 0s; }
+.loading__status { font-size: 14px; line-height: 20px; color: var(--color-ink-text-2); }
+.loading__counter { margin-left: 8px; font: 400 13px/20px var(--font-mono); color: var(--color-ink-text); font-variant-numeric: tabular-nums; }
+.loading__ready { display: flex; flex-direction: column; align-items: center; gap: 12px; opacity: 0; visibility: hidden; }
+.loading.is-ready .loading__status { opacity: 0; visibility: hidden; transition: opacity var(--dur-fast) var(--ease-out), visibility 0s linear var(--dur-fast); }
+.loading.is-ready .loading__ready { opacity: 1; visibility: visible; transition-delay: 150ms; }
+.loading__enter {
+  min-height: 40px; padding: 8px 32px; border: 0; border-radius: var(--radius-control); cursor: pointer;
+  font: 500 14px/20px var(--font-sans); color: var(--color-ink); background: var(--color-ink-accent);
+}
+.loading__enter:hover { background: color-mix(in srgb, var(--color-ink-accent), #fff 18%); }
+.loading__enter:focus-visible { outline: 2px solid var(--color-ink-text); outline-offset: 3px; }
+.loading__sound { margin: 0; font-size: 13px; line-height: 18px; color: var(--color-ink-text-2); }
+.loading__sound-option { padding: 6px 4px; background: none; border: 0; cursor: pointer; font: inherit; color: var(--color-ink-text-2); }
+.loading__sound-option[aria-pressed='true'] { color: var(--color-ink-text); text-decoration: underline; text-underline-offset: 3px; }
+.loading__sound-option:hover { color: var(--color-ink-text); }
+.loading__sound-option:focus-visible, .loading__alt:focus-visible { outline-color: var(--color-ink-accent); }
 .loading__alt {
-  margin-top: var(--space-6); padding: var(--space-2); background: none; border: 0; cursor: pointer;
+  margin-top: var(--space-2); padding: var(--space-2); background: none; border: 0; cursor: pointer;
   font: 400 14px/20px var(--font-sans); color: var(--color-ink-text-2); text-decoration: underline; text-underline-offset: 3px;
 }
 .loading__alt:hover { color: var(--color-ink-text); }
-.loading__alt:focus-visible { outline-color: var(--color-ink-accent); }
-.loading__bar { position: fixed; left: 0; right: 0; bottom: 0; height: 2px; background: rgb(255 255 255 / 0.12); }
-.loading__bar span { display: block; height: 100%; background: var(--color-ink-accent); transform-origin: left; transform: scaleX(0); transition: transform 150ms linear; }
+/* Leaving: the text fades, the backdrop clears to the (still dark) 3D scene behind it. */
+.loading.is-leaving { background-color: transparent; }
+.loading.is-leaving .loading__name, .loading.is-leaving .loading__role,
+.loading.is-leaving .loading__slot, .loading.is-leaving .loading__alt { opacity: 0; transition: opacity 250ms var(--ease-out); }
+.loading.is-leaving .loading__progress { opacity: 0; }
+@media (max-width: 767px) {
+  .loading__head { width: 136px; height: 136px; }
+  .loading__name { font-size: 26px; margin-top: 22px; }
+}
+
+/* Until the visitor has entered, everything but the loading screen stays hidden. */
+.chrome { transition: opacity var(--dur-base) var(--ease-out), visibility 0s; }
+.is-entering .chrome { opacity: 0; visibility: hidden; transition: none; }
 
 /* The 2D version replaces the stage (styles in flat.css) */
 .is-fallback .stage { display: none; }

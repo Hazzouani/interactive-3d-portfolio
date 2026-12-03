@@ -38,8 +38,19 @@ export function createControls(stage, { idleReturnMs = 6000 } = {}) {
     controls.maxPolarAngle = Math.min(Math.PI - 0.05, spherical.phi + deg(10));
   };
 
-  /** Moves the camera (and its look-at target and panel offset) to a view. */
-  const goTo = (view, { duration = 900, ease = EASE.inOut } = {}) => {
+  /** Under reduced motion the camera doesn't travel: the view dips out and
+   *  back in over 200 ms and jumps at the darkest point (Design System §8). */
+  const cut = (apply) => {
+    const el = renderer.domElement.parentElement ?? renderer.domElement;
+    if (typeof el.animate === 'function') el.animate([{ opacity: 1 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], { duration: 200 });
+    setTimeout(apply, typeof el.animate === 'function' ? 100 : 0);
+  };
+
+  /** Moves the camera (and its look-at target and panel offset) to a view.
+   *  A move that interrupts another one continues with ease-out instead of
+   *  starting again from standstill, so quick clicks don't hitch (T08.2). */
+  const goTo = (view, { duration = 900, ease } = {}) => {
+    const interrupted = Boolean(moving?.active);
     moving?.cancel();
     clearTimeout(idleTimer);
     stopMomentum();
@@ -48,22 +59,33 @@ export function createControls(stage, { idleReturnMs = 6000 } = {}) {
     // Open the limits while moving; set the real ones when we arrive.
     Object.assign(controls, { minDistance: 0, maxDistance: Infinity, minAzimuthAngle: -Infinity, maxAzimuthAngle: Infinity, minPolarAngle: 0, maxPolarAngle: Math.PI });
     const finish = () => { applyLimits(view); controls.enabled = true; controls.update(); stopMomentum(); stage.invalidate(); };
-    moving = tween(stage, {
-      duration: prefersReducedMotion() ? 0 : duration,
-      ease,
-      onUpdate: (k) => {
-        camera.position.lerpVectors(from.position, view.position, k);
-        controls.target.lerpVectors(from.target, view.target, k);
-        camera.lookAt(controls.target);
-        setViewOffset(camera, from.offsetPx + ((view.offsetPx ?? 0) - from.offsetPx) * k);
-      },
-      onDone: finish,
+    const place = (k) => {
+      camera.position.lerpVectors(from.position, view.position, k);
+      controls.target.lerpVectors(from.target, view.target, k);
+      camera.lookAt(controls.target);
+      setViewOffset(camera, from.offsetPx + ((view.offsetPx ?? 0) - from.offsetPx) * k);
+    };
+    if (prefersReducedMotion()) {
+      const handle = { active: true, cancelled: false, cancel() { handle.cancelled = true; handle.active = false; } };
+      handle.done = new Promise((resolve) => cut(() => { if (!handle.cancelled) { place(1); finish(); } handle.active = false; resolve(); }));
+      moving = handle;
+      return handle.done;
+    }
+    const handle = tween(stage, {
+      duration,
+      ease: ease ?? (interrupted ? EASE.out : EASE.inOut),
+      onUpdate: place,
+      onDone: () => { handle.active = false; finish(); },
     });
-    return moving.done;
+    handle.active = true;
+    const cancel = handle.cancel;
+    handle.cancel = () => { handle.active = false; cancel(); };
+    moving = handle;
+    return handle.done;
   };
 
   const setView = (view, options) => { home = view; return goTo(view, options); };
-  const reset = (options) => goTo(home, { duration: 1200, ...options });
+  const reset = (options) => goTo(home, options); // same 900 ms as every other camera move (T08.2)
 
   controls.addEventListener('start', () => { clearTimeout(idleTimer); moving?.cancel(); controls.enabled = true; });
   controls.addEventListener('end', () => {

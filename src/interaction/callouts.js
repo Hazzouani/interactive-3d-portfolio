@@ -26,6 +26,8 @@ export function createCallouts(stage, doc = document) {
   const create = (key, data) => {
     const line = doc.createElementNS(NS, 'polyline');
     line.setAttribute('class', 'callouts__line');
+    // The line grows from the part out to the label (200 ms), then the label fades in (T08.3).
+    line.setAttribute('pathLength', '1');
     const dot = doc.createElementNS(NS, 'circle');
     dot.setAttribute('r', '3');
     dot.setAttribute('class', 'callouts__dot');
@@ -35,8 +37,9 @@ export function createCallouts(stage, doc = document) {
     layer.appendChild(label);
     const item = { data, line, dot, label, born: performance.now() };
     items.set(key, item);
-    if (!prefersReducedMotion()) requestAnimationFrame(() => label.classList.add('is-in'));
-    else label.classList.add('is-in');
+    const appear = () => { label.classList.add('is-in'); line.classList.add('is-in'); };
+    if (!prefersReducedMotion()) requestAnimationFrame(appear);
+    else appear();
     return item;
   };
 

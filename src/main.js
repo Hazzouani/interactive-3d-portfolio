@@ -31,8 +31,17 @@ import { createStore } from './app/state.js';
 import { connectRouter } from './app/router.js';
 import { connectKeyboard } from './app/keyboard.js';
 import { createInteraction } from './interaction/index.js';
+import { hashToState } from './app/router.js';
+import { createIntro, INTRO_DELAY_MS } from './scene/intro.js';
+import { createIdleMotion } from './scene/idle.js';
+import { createCursorLight } from './scene/cursorLight.js';
+import { createSound } from './audio/sound.js';
+import { createSoundToggle } from './ui/soundToggle.js';
+import { prefersReducedMotion } from './animation/tween.js';
 
 async function start() {
+  if (param('motion') === 'reduce') document.documentElement.classList.add('reduce-motion');
+  document.body.classList.add('is-entering');
   const { nav } = renderChrome();
   if (!hasWebGL()) { showFallback('no-webgl'); return; }
 
@@ -80,18 +89,65 @@ async function start() {
   if (registry.temporary) showTemporaryBadge();
 
   // Phase 6: interaction. Phase 7: the UI around it. Both follow the one store.
+  const sound = createSound();
   const store = createStore();
   const outline = createOutline(stage);
-  const interaction = createInteraction({ stage, registry, store, camera, outline });
+  const interaction = createInteraction({ stage, registry, store, camera, outline, onPoseEvent: (name) => sound.play(name) });
   connectNav(nav, store);
   createToolbar(store);
   const panel = createPanel(store);
+  createSoundToggle(sound);
   connectKeyboard(store);
+  const deepLink = hashToState(location.hash).mode !== 'overview';
   connectRouter(store).start(); // a deep link opens its state straight away (DEC-026)
-
-  loading.done();
-  createHints(store);
   stage.invalidate();
+
+  // Phase 8 (DEC-039): the loading screen becomes the start screen, then the intro.
+  const page = [document.querySelector('.skip-link'), document.getElementById('stage'), document.querySelector('.chrome')].filter(Boolean);
+  for (const el of page) el.inert = true;
+  const enter = () => {
+    document.body.classList.remove('is-entering');
+    for (const el of page) el.inert = false;
+    createHints(store);
+    createIdleMotion(stage, model, store);
+    createCursorLight(stage);
+  };
+  if (deepLink) {
+    // A deep link goes straight to its state: no start screen, no intro.
+    loading.leave().then(enter);
+  } else {
+    const intro = createIntro(stage, registry);
+    intro.prepare();
+    loading.ready({
+      onEnter: (soundOn) => {
+        sound.setEnabled(soundOn);
+        let finished = false;
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          window.removeEventListener('keydown', skipKey, true);
+          window.removeEventListener('pointerdown', finish, true);
+          intro.skip();
+          loading.remove();
+          enter();
+        };
+        // A click, Esc or any key skips the intro (User Flow §1).
+        const skipKey = (e) => {
+          if (['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          finish();
+        };
+        if (prefersReducedMotion()) { intro.skip(); loading.leave(300).then(finish); return; }
+        window.addEventListener('keydown', skipKey, true);
+        window.addEventListener('pointerdown', finish, true);
+        Promise.all([
+          loading.handoff(intro.headRect()),
+          intro.play({ delay: INTRO_DELAY_MS, onLock: () => sound.play('lock') }),
+        ]).then(finish, finish); // a skip cancels the handoff animation; that's fine
+      },
+    });
+  }
 
   // Drop to the low quality level if the device turns out to be slow (DEC-015).
   if (quality.name === 'high') {
@@ -101,7 +157,7 @@ async function start() {
     });
   }
 
-  if (import.meta.env.DEV) window.__app = { stage, registry, camera, quality, reason, store, interaction, outline, panel };
+  if (import.meta.env.DEV) window.__app = { stage, registry, camera, quality, reason, store, interaction, outline, panel, sound, model };
 }
 
 start();

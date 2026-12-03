@@ -28,3 +28,5 @@ a:hover { color: var(--color-accent); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
 }
+/* The same, forced by the ?motion=reduce test switch. */
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }

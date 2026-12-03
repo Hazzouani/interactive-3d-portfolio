@@ -9,6 +9,7 @@ import { projectHref, renderProjectDetail } from './projects.js';
  *  load, or the visitor picks it on a slow connection.
  *  reason: 'no-webgl' | 'load-error' | 'chosen' */
 export function showFallback(reason, doc = document) {
+  doc.body.classList.remove('is-entering'); // the 2D page shows its header straight away
   doc.body.classList.add('is-fallback');
   doc.body.dataset.fallback = reason;
   doc.getElementById('stage')?.setAttribute('hidden', '');

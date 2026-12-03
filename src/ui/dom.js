@@ -29,6 +29,8 @@ const ICONS = {
   left: 'M13 8H3M7 4L3 8l4 4',
   right: 'M3 8h10M9 4l4 4-4 4',
   external: 'M9.5 2.5h4v4M13.5 2.5L7.5 8.5M11.5 9.5v4h-9v-9h4',
+  sound: 'M2.5 6.5v3h2.5l3.5 3v-9l-3.5 3zM11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6 6 0 0 1 0 8.8',
+  mute: 'M2.5 6.5v3h2.5l3.5 3v-9l-3.5 3zM11 6l3.5 4M14.5 6L11 10',
 };
 
 /** Thin line icons, 1.5 px stroke (Design System §6: close, arrows, external link). */

@@ -2,11 +2,17 @@ import * as THREE from 'three';
 import { EASE } from '../animation/easing.js';
 import { prefersReducedMotion } from '../animation/tween.js';
 
+/** How long the newly selected part waits while the previous one returns, so
+ *  a switch reads as two movements instead of one jumble (Design System §7). */
+export const SWITCH_OFFSET_MS = 200;
+
 /** Moves the parts to where the current state wants them (Interaction System):
  *  hover lift, slide-out of the selected part, room around the torso, the
  *  full explode view. Every move is animated from wherever the part is now,
- *  so a new click mid-animation simply turns the motion around. */
-export function createPoses(stage, registry) {
+ *  so a new click mid-animation simply turns the motion around.
+ *  onEvent('slide') fires when a part starts sliding out, onEvent('lock') when
+ *  one clicks back into its socket (used for the opt-in sound, REQ-068). */
+export function createPoses(stage, registry, { onEvent } = {}) {
   const entries = [];
   for (const [id, p] of registry.parts) {
     if (id === 'brain') continue;
@@ -20,17 +26,23 @@ export function createPoses(stage, registry) {
   const motions = new Map();
   const step = (dt) => {
     for (const [object, m] of motions) {
+      if (m.delay > 0) { m.delay -= dt; if (m.delay > 0) continue; }
+      if (!m.started) { m.started = true; if (m.kind === 'slide') onEvent?.('slide'); }
       m.t = m.duration <= 0 ? 1 : Math.min(1, m.t + dt / m.duration);
       object.position.lerpVectors(m.from, m.to, m.ease(m.t));
-      if (m.t >= 1) motions.delete(object);
+      if (m.t >= 1) {
+        motions.delete(object);
+        if (m.kind === 'return' && m.from.distanceTo(m.to) > 0.03) onEvent?.('lock');
+      }
     }
     if (!motions.size) { stage.removeUpdater(step); return false; }
     return true;
   };
-  const moveTo = (object, to, duration, ease) => {
+  const moveTo = (object, to, { duration, ease, delay = 0, kind = 'move' }) => {
     const current = motions.get(object);
     if (current ? current.to.equals(to) : object.position.equals(to)) return;
-    motions.set(object, { from: object.position.clone(), to, t: 0, duration: prefersReducedMotion() ? 0 : duration, ease });
+    const reduced = prefersReducedMotion();
+    motions.set(object, { from: object.position.clone(), to, t: 0, duration: reduced ? 0 : duration, ease, delay: reduced ? 0 : delay, kind, started: false });
     stage.addUpdater(step);
   };
 
@@ -42,20 +54,27 @@ export function createPoses(stage, registry) {
       if (state.selected === 'torso') return { amount: 0.03, duration: 800, ease: EASE.inOut }; // make room
     }
     if (state.hovered === e.id) return { amount: Math.min(0.025, e.dist * 0.4), duration: 300, ease: EASE.out };
-    return { amount: 0, duration: 800, ease: EASE.lock };
+    // Back into the socket: a little quicker, with the lock settle (Design System §7, "Returning").
+    return { amount: 0, duration: 600, ease: EASE.lock };
   };
+
+  let lastSelected = null;
 
   return {
     apply(state) {
+      const switching = state.mode === 'selected' && lastSelected !== null && lastSelected !== state.selected;
       for (const e of entries) {
         const { amount, duration, ease } = amountFor(e, state);
-        moveTo(e.object, e.rest.clone().addScaledVector(e.dir, amount), amount === 0 && state.hovered !== e.id ? 600 : duration, ease);
+        const kind = amount === 0 ? 'return' : amount >= 0.05 ? 'slide' : 'move';
+        const delay = switching && e.id === state.selected ? SWITCH_OFFSET_MS : 0;
+        moveTo(e.object, e.rest.clone().addScaledVector(e.dir, amount), { duration, ease, delay, kind });
       }
       const headUp = state.mode === 'exploded' ? 0.08 : state.mode === 'selected' && state.selected === 'torso' ? 0.03 : 0;
       for (const h of head) {
         const extra = h.object === brain && state.hovered === 'brain' && state.mode !== 'selected' ? 0.01 : 0;
-        moveTo(h.object, h.rest.clone().addScaledVector(UP, headUp + extra), 800, headUp ? EASE.inOut : EASE.lock);
+        moveTo(h.object, h.rest.clone().addScaledVector(UP, headUp + extra), { duration: 800, ease: headUp ? EASE.inOut : EASE.lock });
       }
+      lastSelected = state.mode === 'selected' ? state.selected : null;
     },
     /** Where a part's origin (its joint) ends up when fully slid out. */
     explodedPosition(id) {

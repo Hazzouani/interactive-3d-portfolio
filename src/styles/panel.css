@@ -243,6 +243,22 @@
   .is-panel-open .contact { transform: translateX(calc(-1 * (var(--panel-w) + var(--margin)))); }
 }
 
+/* ---------- Sound toggle: under the contact links, always visible (REQ-068) ---------- */
+.sound-toggle {
+  position: absolute; right: var(--margin); top: calc(var(--margin) + 30px); z-index: 2;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 8px; margin-right: -8px;
+  font: 400 13px/18px var(--font-sans); color: var(--color-text-2);
+  background: rgb(243 245 248 / 0.92); border: 0; border-radius: var(--radius-control); cursor: pointer;
+  transition: color var(--dur-instant);
+}
+.sound-toggle:hover { color: var(--color-accent); }
+.sound-toggle[aria-pressed='true'] { color: var(--color-text); }
+@media (min-width: 768px) {
+  .sound-toggle { transition: color var(--dur-instant), transform var(--dur-panel) var(--ease-out); }
+  .is-panel-open .sound-toggle { transform: translateX(calc(-1 * (var(--panel-w) + var(--margin)))); }
+}
+@media (max-width: 767px) { .sound-toggle { top: calc(var(--margin) + 24px); min-height: 28px; padding: 2px 8px; } }
+
 /* ---------- Hints (bottom center) ---------- */
 .hint--start.is-visible, .is-exploded .hint--explode { opacity: 1; }
 

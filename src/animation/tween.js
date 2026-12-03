@@ -21,5 +21,8 @@ export function tween(stage, { duration, ease = EASE.inOut, onUpdate, onDone }) 
   return { cancel: () => { cancelled = true; }, done };
 }
 
+/** The visitor's reduced-motion setting (REQ-062). The `reduce-motion` class on
+ *  <html> forces it for testing (the ?motion=reduce switch). */
 export const prefersReducedMotion = () =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  (typeof document !== 'undefined' && document.documentElement.classList.contains('reduce-motion'))
+  || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);

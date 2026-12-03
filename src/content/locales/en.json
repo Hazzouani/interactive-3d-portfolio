@@ -157,9 +157,20 @@
     "images": "Images"
   },
   "loading": {
-    "label": "Assembling",
+    "label": "Assembling…",
     "progress": "Loading the 3D figure",
     "view2d": "View 2D version"
+  },
+  "start": {
+    "enter": "Enter",
+    "sound": "Sound",
+    "soundOff": "off",
+    "soundOn": "on"
+  },
+  "sound": {
+    "label": "Sound",
+    "on": "Sound on",
+    "off": "Sound off"
   },
   "fallback": {
     "error": "The 3D view couldn't load. Here's everything in 2D.",

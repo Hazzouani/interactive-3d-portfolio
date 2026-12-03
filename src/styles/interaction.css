@@ -1,14 +1,18 @@
 /* Callouts, readout and hints (Design System §6) */
 .callouts { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .callouts__lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.callouts__line { fill: none; stroke: var(--color-accent); stroke-width: 1; }
+.callouts__line {
+  fill: none; stroke: var(--color-accent); stroke-width: 1;
+  stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--dur-fast) var(--ease-out);
+}
+.callouts__line.is-in { stroke-dashoffset: 0; }
 .callouts__dot { fill: var(--color-accent); }
 .callout {
   position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
   font: 500 14px/20px var(--font-sans); color: var(--color-text);
   /* A soft plate behind the text keeps it readable when it crosses the dark figure. */
   background: rgb(243 245 248 / 0.92); border-radius: var(--radius-control); padding: 1px 6px;
-  opacity: 0; transition: opacity 150ms var(--ease-out) 150ms;
+  opacity: 0; transition: opacity 150ms var(--ease-out) var(--dur-fast); /* after the line has grown */
 }
 .callout.is-in { opacity: 1; }
 .callout[hidden] { display: none; }

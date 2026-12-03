@@ -12,8 +12,8 @@ import { createAnnouncer } from '../ui/announcer.js';
 
 /** Wires the interaction state to the 3D scene (Phase 6). The store is the
  *  only thing that decides; everything here just follows it. */
-export function createInteraction({ stage, registry, store, camera, outline, doc = document }) {
-  const poses = createPoses(stage, registry);
+export function createInteraction({ stage, registry, store, camera, outline, onPoseEvent, doc = document }) {
+  const poses = createPoses(stage, registry, { onEvent: onPoseEvent });
   const assembly = createAssembly(stage, registry);
   const callouts = createCallouts(stage, doc);
   const announce = createAnnouncer(doc);
