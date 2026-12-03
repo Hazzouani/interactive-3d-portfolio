@@ -37,6 +37,17 @@
   }
   .panel.is-open { transform: none; }
   .is-panel-open .sections { opacity: 0; visibility: hidden; }
+  /* A notch smaller text in the card, so more fits without crowding (still ≥ 15 px for reading). */
+  .panel .panel__title { font-size: 26px; line-height: 32px; }
+  .panel .panel__intro { margin-top: 8px; font-size: 15px; line-height: 22px; }
+  .panel .panel__eyebrow { font-size: 13px; line-height: 18px; }
+  .panel .panel__body { margin-top: 18px; }
+  .panel :is(.blocks__text, .project-detail__lead, .project-detail__text, .facts__value) { font-size: 15px; line-height: 22px; }
+  .panel .skill-row { min-height: 48px; padding: 10px 12px; font-size: 15px; line-height: 20px; }
+  .panel .skill-detail { padding: 14px 16px; }
+  .panel .skill-detail__title { font-size: 15px; line-height: 22px; }
+  .panel .project-detail__heading { font-size: 18px; line-height: 24px; }
+  .panel .project-tile__title { font-size: 16px; line-height: 20px; }
 }
 
 .panel__close {
