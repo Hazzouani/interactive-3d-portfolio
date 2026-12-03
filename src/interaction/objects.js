@@ -12,7 +12,7 @@ export function createProjectObjects(stage, { tokens, handPosition }) {
   group.name = 'projectObjects';
   group.visible = false;
   stage.scene.add(group);
-  let items = null; // [{ project, object, material, slot }]
+  let items = null; // [{ project, pivot, materials }]
   let loading = null;
   let shown = false;
   const motions = new Map();
@@ -35,10 +35,24 @@ export function createProjectObjects(stage, { tokens, handPosition }) {
         pivot.add(object);
         const scale = 0.13 / Math.max(size.x, size.y, size.z, 1e-3);
         pivot.userData.baseScale = scale;
-        const material = new THREE.MeshStandardMaterial({ color: tokens.facet, roughness: 0.75, metalness: 0, flatShading: true, transparent: true, opacity: 1 });
-        pivot.traverse((o) => { if (o.isMesh) o.material = material; });
+        // Objects marked `colors: original` in the model file keep their own colors
+        // (DEC-055); any other object gets the figure's dark facets. Each object
+        // gets its own copies, so it can fade on its own when another is chosen.
+        const facet = new THREE.MeshStandardMaterial({ color: tokens.facet, roughness: 0.75, metalness: 0, flatShading: true });
+        const keep = source.userData?.colors === 'original';
+        const materials = [];
+        pivot.traverse((o) => {
+          if (!o.isMesh || o.userData.isOutline) return;
+          const list = (Array.isArray(o.material) ? o.material : [o.material]).map((m) => {
+            const copy = (keep && m ? m : facet).clone();
+            copy.transparent = true; copy.opacity = 1;
+            materials.push(copy);
+            return copy;
+          });
+          o.material = Array.isArray(o.material) ? list : list[0];
+        });
         group.add(pivot);
-        items.push({ project, pivot, material });
+        items.push({ project, pivot, materials });
       }
       return items;
     }).catch((error) => { console.warn('[objects] project objects unavailable:', error.message); items = []; return items; });
@@ -81,7 +95,8 @@ export function createProjectObjects(stage, { tokens, handPosition }) {
         const to = targets[i].clone().add(new THREE.Vector3(0, lift, lift));
         const reduced = prefersReducedMotion();
         motions.set(pivot, { from: pivot.position.clone(), to, fromScale: pivot.scale.x, toScale: pivot.userData.baseScale, t: 0, duration: reduced ? 1 : 450, delay: reduced || pivot.scale.x > 1e-4 ? 0 : i * 80, ease: EASE.out });
-        item.material.opacity = focusProject && focusProject !== item.project.id ? 0.4 : 1;
+        const opacity = focusProject && focusProject !== item.project.id ? 0.4 : 1;
+        for (const m of item.materials) m.opacity = opacity;
       });
       stage.addUpdater(step);
     },
