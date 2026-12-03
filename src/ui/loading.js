@@ -10,6 +10,38 @@ const GLASS = ['-19,-11 -8,0 0,-22 10,2 19,-11', '-8,0 0,22 10,2 19,11', '-8,0 1
 const BRAIN = [['tone-1', '0,-9 8,-5 9,3 0,6 -8,2'], ['tone-2', '-8,2 0,6 2,10 -7,8'], ['tone-3', '0,6 9,3 2,10']];
 const IGNORED_KEYS = new Set(['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock']);
 
+/** The head takes at least this long to draw itself (DEC-041), so visitors see
+ *  it even when the figure downloads in a flash. It never runs ahead of the
+ *  real download: on a slow connection the drawing follows the real progress. */
+export const LOADING_MIN_MS = 8000;
+/** A click or key press, once the figure has really loaded, finishes the drawing this quickly. */
+export const FAST_FORWARD_MS = 400;
+/** The shape of the paced drawing: quick at first, a short stall, a slower stretch
+ *  and a quick finish, so it reads like a real download. [share of time, progress]. */
+const PACE = [[0, 0], [0.1, 0.14], [0.22, 0.31], [0.3, 0.38], [0.42, 0.41], [0.6, 0.62], [0.72, 0.7], [0.8, 0.74], [0.92, 0.93], [1, 1]];
+
+/** What the outline shows at time `now`: the paced drawing, sped up once the
+ *  visitor asks (fastForward = { at, from }), but never ahead of the real download. */
+export function shownProgress({ now, startedAt, minDuration, real, fastForward = null }) {
+  let target = minDuration > 0 ? pacedProgress((now - startedAt) / minDuration) : 1;
+  if (fastForward) target = Math.max(target, fastForward.from + (1 - fastForward.from) * Math.max(0, Math.min(1, (now - fastForward.at) / FAST_FORWARD_MS)));
+  return Math.min(real, target);
+}
+
+/** Paced progress (0–1) at share u (0–1) of the minimum loading time. */
+export function pacedProgress(u) {
+  if (!(u > 0)) return 0;
+  if (u >= 1) return 1;
+  for (let i = 1; i < PACE.length; i++) {
+    const [u1, p1] = PACE[i];
+    if (u <= u1) {
+      const [u0, p0] = PACE[i - 1];
+      return p0 + (p1 - p0) * ((u - u0) / (u1 - u0));
+    }
+  }
+  return 1;
+}
+
 const svgEl = (tag, attrs) => {
   const node = document.createElementNS(NS, tag);
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
@@ -17,10 +49,11 @@ const svgEl = (tag, attrs) => {
 };
 
 /** The black loading screen where the glass head draws itself (DEC-039).
- *  The outline follows the real download (REQ-054); at 100% the brain switches
- *  on and the status line gives way to Enter and the sound choice, so this is
- *  also the start screen. After 12 s a quiet "View 2D version" link appears. */
-export function createLoadingScreen({ doc = document, onChoose2D, slowAfter = 12000 } = {}) {
+ *  The outline is paced over at least minDuration ms but never runs ahead of
+ *  the real download (REQ-054, DEC-041); at 100% the brain switches on and the
+ *  status line gives way to Enter and the sound choice, so this is also the
+ *  start screen. After 12 s of real loading a quiet "View 2D version" link appears. */
+export function createLoadingScreen({ doc = document, onChoose2D, slowAfter = 12000, minDuration = LOADING_MIN_MS } = {}) {
   const svg = svgEl('svg', { class: 'loading__svg', viewBox: '-30 -30 60 60', 'aria-hidden': 'true' });
   const brain = svgEl('g', { class: 'loading__brain' });
   for (const [tone, points] of BRAIN) brain.append(svgEl('polygon', { class: tone, points }));
@@ -56,51 +89,100 @@ export function createLoadingScreen({ doc = document, onChoose2D, slowAfter = 12
     alt);
   doc.body.appendChild(root);
 
+  let real = 0; // the real download, 0–1
+  let shown = -1; // what the outline and counter show
+  let fastForward = null; // { at, from } once the visitor asks to hurry
+  let pendingReady = null;
+  let raf = 0;
+  const startedAt = performance.now();
+
   let slowTimer = null;
   if (onChoose2D) {
     alt.addEventListener('click', () => { clearTimeout(slowTimer); onChoose2D(); });
-    slowTimer = setTimeout(() => { alt.hidden = false; }, slowAfter);
+    slowTimer = setTimeout(() => { if (real < 1) alt.hidden = false; }, slowAfter); // only for a really slow download
   }
 
-  const progress = (p) => {
+  const render = (p) => {
     const value = Math.round(Math.max(0, Math.min(1, p)) * 100);
+    if (value === Math.round(shown * 100)) return;
+    shown = value / 100;
     counter.textContent = String(value).padStart(3, '0');
     outline.style.strokeDashoffset = String(100 - value);
     status.setAttribute('aria-valuenow', String(value));
   };
 
+  const tick = () => {
+    render(shownProgress({ now: performance.now(), startedAt, minDuration, real, fastForward }));
+    if (shown >= 1 && pendingReady) { const run = pendingReady; pendingReady = null; run(); return; }
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+
+  // While the head draws: keys don't reach the part shortcuts underneath, and once
+  // the figure has really loaded, a click or key press finishes the drawing.
+  const onEarlyInput = (e) => {
+    if (e.type === 'keydown') {
+      if (IGNORED_KEYS.has(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.target instanceof Element && e.target.closest('.loading button')) return; // let the 2D link work
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+    if (real >= 1 && !fastForward) fastForward = { at: performance.now(), from: Math.max(0, shown) };
+  };
+  window.addEventListener('keydown', onEarlyInput, true);
+  window.addEventListener('pointerdown', onEarlyInput, true);
+  const stopEarly = () => {
+    window.removeEventListener('keydown', onEarlyInput, true);
+    window.removeEventListener('pointerdown', onEarlyInput, true);
+  };
+
   let removed = false;
   let stopListening = () => {};
-  const remove = () => { if (removed) return; removed = true; clearTimeout(slowTimer); stopListening(); root.remove(); };
+  const remove = () => {
+    if (removed) return;
+    removed = true;
+    cancelAnimationFrame(raf);
+    clearTimeout(slowTimer);
+    stopEarly();
+    stopListening();
+    root.remove();
+  };
+
+  const showReady = (onEnter) => {
+    stopEarly();
+    clearTimeout(slowTimer);
+    alt.hidden = true;
+    render(1);
+    root.classList.add('is-ready');
+    let entered = false;
+    const go = () => { if (entered) return; entered = true; stopListening(); onEnter?.(soundOn); };
+    const onKey = (e) => {
+      if (IGNORED_KEYS.has(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.target instanceof Element && e.target.closest('.loading__sound') && (e.key === 'Enter' || e.key === ' ')) return; // let the sound buttons work
+      e.preventDefault(); // keeps the part shortcuts (1–6, E) from firing underneath
+      e.stopImmediatePropagation();
+      go();
+    };
+    enterButton.addEventListener('click', go);
+    window.addEventListener('keydown', onKey, true);
+    stopListening = () => window.removeEventListener('keydown', onKey, true);
+    // Focus Enter once it has faded in (a hidden button can't take focus), unless
+    // the visitor has already moved focus somewhere.
+    setTimeout(() => {
+      if (!entered && (doc.activeElement === doc.body || !doc.activeElement)) enterButton.focus({ preventScroll: true });
+    }, 250);
+  };
 
   return {
-    progress,
+    /** The real download progress, 0–1. */
+    progress(p) { real = Math.max(real, Math.max(0, Math.min(1, p))); },
 
-    /** Loading is done: close the outline, switch the brain on, offer Enter.
-     *  Enter, a click on it, or any other key (except Tab and modifiers) calls
-     *  onEnter(soundOn) once. */
+    /** Loading is done. Once the drawing has caught up, close the outline, switch
+     *  the brain on and offer Enter. Enter, a click on it, or any other key
+     *  (except Tab and modifiers) calls onEnter(soundOn) once. */
     ready({ onEnter }) {
-      clearTimeout(slowTimer);
-      alt.hidden = true;
-      progress(1);
-      root.classList.add('is-ready');
-      let entered = false;
-      const go = () => { if (entered) return; entered = true; stopListening(); onEnter?.(soundOn); };
-      const onKey = (e) => {
-        if (IGNORED_KEYS.has(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
-        if (e.target instanceof Element && e.target.closest('.loading__sound') && (e.key === 'Enter' || e.key === ' ')) return; // let the sound buttons work
-        e.preventDefault(); // keeps the part shortcuts (1–6, E) from firing underneath
-        e.stopImmediatePropagation();
-        go();
-      };
-      enterButton.addEventListener('click', go);
-      window.addEventListener('keydown', onKey, true);
-      stopListening = () => window.removeEventListener('keydown', onKey, true);
-      // Focus Enter once it has faded in (a hidden button can't take focus), unless
-      // the visitor has already moved focus somewhere.
-      setTimeout(() => {
-        if (!entered && (doc.activeElement === doc.body || !doc.activeElement)) enterButton.focus({ preventScroll: true });
-      }, 250);
+      real = 1;
+      pendingReady = () => showReady(onEnter);
     },
 
     /** Moves the drawn head onto the 3D head ({ x, y, size } in CSS pixels) while
@@ -121,7 +203,9 @@ export function createLoadingScreen({ doc = document, onChoose2D, slowAfter = 12
     /** Fades the whole screen out (deep links and reduced motion), then removes it. */
     async leave(duration = 450) {
       if (removed) return;
+      cancelAnimationFrame(raf);
       clearTimeout(slowTimer);
+      stopEarly();
       if (typeof root.animate === 'function') await root.animate([{ opacity: 1 }, { opacity: 0 }], { duration, fill: 'forwards' }).finished.catch(() => {});
       remove();
     },

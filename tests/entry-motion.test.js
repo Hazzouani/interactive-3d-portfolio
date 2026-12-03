@@ -5,6 +5,7 @@ import { IDLE_AMPLITUDE, IDLE_PERIOD_MS, idleOffset } from '../src/scene/idle.js
 import { CURSOR_LIGHT_RANGE, cursorLightOffset } from '../src/scene/cursorLight.js';
 import { REPEAT_GAP_MS, shouldPlay } from '../src/audio/sound.js';
 import { SWITCH_OFFSET_MS } from '../src/interaction/poses.js';
+import { FAST_FORWARD_MS, LOADING_MIN_MS, pacedProgress, shownProgress } from '../src/ui/loading.js';
 
 describe('intro (DEC-039)', () => {
   it('locks the body on under the head: torso first, then arms, then legs', () => {
@@ -61,5 +62,43 @@ describe('sound (REQ-068)', () => {
 describe('switching parts (Design System §7)', () => {
   it('starts the new part 200 ms after the previous one starts returning', () => {
     expect(SWITCH_OFFSET_MS).toBe(200);
+  });
+});
+
+describe('paced loading (DEC-041)', () => {
+  it('takes 7–10 s, as Hicham asked', () => {
+    expect(LOADING_MIN_MS).toBeGreaterThanOrEqual(7000);
+    expect(LOADING_MIN_MS).toBeLessThanOrEqual(10000);
+  });
+
+  it('runs from 0 to 1, never backwards, with a stall like a real download', () => {
+    expect(pacedProgress(0)).toBe(0);
+    expect(pacedProgress(-1)).toBe(0);
+    expect(pacedProgress(1)).toBe(1);
+    expect(pacedProgress(2)).toBe(1);
+    let last = 0;
+    for (let u = 0; u <= 1; u += 0.01) { const p = pacedProgress(u); expect(p).toBeGreaterThanOrEqual(last); last = p; }
+    // The stall: 12% of the time adds only 3% of progress.
+    expect(pacedProgress(0.42) - pacedProgress(0.3)).toBeLessThan(0.04);
+  });
+});
+
+describe('what the loading outline shows (DEC-041)', () => {
+  const base = { startedAt: 0, minDuration: 8000 };
+  it('follows the pace while the real download is ahead', () => {
+    expect(shownProgress({ ...base, now: 4000, real: 1 })).toBeCloseTo(pacedProgress(0.5));
+    expect(shownProgress({ ...base, now: 8000, real: 1 })).toBe(1);
+  });
+  it('never runs ahead of the real download', () => {
+    expect(shownProgress({ ...base, now: 7900, real: 0.3 })).toBe(0.3);
+    expect(shownProgress({ ...base, now: 20000, real: 0.99 })).toBe(0.99);
+  });
+  it('finishes within the fast-forward time after a click, once the figure has loaded', () => {
+    const fastForward = { at: 2000, from: pacedProgress(0.25) };
+    expect(shownProgress({ ...base, now: 2000 + FAST_FORWARD_MS / 2, real: 1, fastForward })).toBeGreaterThan(pacedProgress(0.3));
+    expect(shownProgress({ ...base, now: 2000 + FAST_FORWARD_MS, real: 1, fastForward })).toBe(1);
+  });
+  it('shows only the real download when the minimum is switched off', () => {
+    expect(shownProgress({ startedAt: 0, minDuration: 0, now: 10, real: 0.42 })).toBe(0.42);
   });
 });

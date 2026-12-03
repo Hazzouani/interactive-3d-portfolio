@@ -60,6 +60,8 @@ async function start() {
   const loading = createLoadingScreen({
     onChoose2D: () => { switchedTo2D = true; loading.remove(); stage.dispose(); showFallback('chosen'); },
     slowAfter: Number(param('slow')) || 12000,
+    // Dev test switch: ?loadtime=<ms> changes how long the head takes to draw (0 = only the real download).
+    minDuration: param('loadtime') != null ? Number(param('loadtime')) : undefined,
   });
   let gltf;
   try {
