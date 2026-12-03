@@ -24,17 +24,22 @@ function tile(project) {
   );
 }
 
-/** The body of a project detail: only fields with real content (REQ-021),
- *  then images. The title and one-line description are in the panel header. */
+/** The body of a project detail: a cover, then only fields with real content
+ *  (REQ-021), then the other images. The title and one-line description are
+ *  in the panel header. */
 export function renderProjectDetail(id, { headingLevel = 2 } = {}) {
   if (!getProject(id)) return h('div');
   const fields = getProjectFields(id);
   const short = fields.filter((f) => f.kind === 'text' || f.kind === 'list' || f.kind === 'number');
   const long = fields.filter((f) => f.kind === 'long');
   const links = fields.filter((f) => f.kind === 'link');
-  const images = getProjectImages(id);
+  const [cover, ...images] = getProjectImages(id);
 
   return h('div', { class: 'project-detail' },
+    // The first screenshot is the cover. Until there is one (OPEN-06), the same
+    // facet pattern as the project's tile, so tile and detail clearly belong together.
+    h('div', { class: 'project-detail__cover' },
+      cover ? h('img', { src: cover.src, alt: cover.alt, decoding: 'async' }) : facets(id)),
     short.length ? h('dl', { class: 'facts' }, short.map((f) => h('div', { class: 'facts__row' },
       h('dt', { class: 'facts__label', text: f.label }),
       h('dd', { class: `facts__value${f.kind === 'number' ? ' facts__value--number' : ''}` },
