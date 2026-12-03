@@ -1,0 +1,37 @@
+/* The 2D version (REQ-060, User Flow §5): the same header, contact and nav,
+   then the six sections as numbered white cards, in one scrolling page. */
+.is-fallback { overflow: auto; }
+@media (prefers-reduced-motion: no-preference) { html:has(.is-fallback) { scroll-behavior: smooth; } }
+
+.is-fallback .chrome {
+  position: static; inset: auto; pointer-events: auto;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px 24px;
+  max-width: 760px; margin: 0 auto; padding: var(--margin) var(--margin) 0;
+}
+.is-fallback .identity, .is-fallback .contact, .is-fallback .sections { position: static; transform: none; }
+.is-fallback .identity, .is-fallback .contact { background: none; padding: 0; margin: 0; }
+.is-fallback .sections { grid-column: 1 / -1; margin-top: 8px; }
+.is-fallback .sections__list { max-width: none; background: none; }
+.is-fallback .identity__name { font-size: 20px; }
+
+.flat { max-width: 760px; margin: 0 auto; padding: 16px var(--margin) 64px; display: grid; gap: 24px; }
+.flat__notice {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px;
+  padding: 16px 20px; background: var(--color-panel); border-radius: var(--radius-panel); box-shadow: var(--shadow-panel);
+}
+.flat__notice-text { margin: 0; color: var(--color-text); }
+.flat__section {
+  padding: var(--space-8); background: var(--color-panel); border-radius: var(--radius-panel); box-shadow: var(--shadow-panel);
+  scroll-margin-top: 16px; container: panel / inline-size;
+}
+.flat__title { margin: 4px 0 0; font: 600 32px/38px var(--font-serif); letter-spacing: -0.005em; }
+.flat__body { display: flex; flex-direction: column; margin-top: 24px; }
+.flat__body .skill-detail { margin-top: 24px; }
+.flat__project { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--color-line); scroll-margin-top: 16px; }
+.flat__project-title { margin: 4px 0 0; font: 600 24px/30px var(--font-serif); }
+.flat__project .project-detail { margin-top: 20px; }
+
+@media (max-width: 767px) {
+  .flat__section { padding: 20px 16px; }
+  .is-fallback .sections__list { justify-content: flex-start; gap: 6px; flex-wrap: wrap; }
+}

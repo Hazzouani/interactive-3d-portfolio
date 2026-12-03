@@ -6,11 +6,17 @@ import './styles/base.css';
 import './styles/layout.css';
 import './styles/screens.css';
 import './styles/interaction.css';
+import './styles/panel.css';
+import './styles/flat.css';
 
 import { renderChrome } from './ui/chrome.js';
 import { createLoadingScreen } from './ui/loading.js';
 import { showFallback } from './ui/fallback.js';
 import { showTemporaryBadge } from './ui/badge.js';
+import { connectNav } from './ui/nav.js';
+import { createToolbar } from './ui/toolbar.js';
+import { createPanel } from './ui/panel.js';
+import { createHints } from './ui/hints.js';
 import { hasWebGL } from './utils/webgl.js';
 import { param } from './utils/params.js';
 import { pickQuality, readEnvironment, watchPerformance, QUALITY } from './scene/quality.js';
@@ -25,10 +31,9 @@ import { createStore } from './app/state.js';
 import { connectRouter } from './app/router.js';
 import { connectKeyboard } from './app/keyboard.js';
 import { createInteraction } from './interaction/index.js';
-import { t } from './content/index.js';
 
 async function start() {
-  renderChrome();
+  const { nav } = renderChrome();
   if (!hasWebGL()) { showFallback('no-webgl'); return; }
 
   const { level: quality, reason } = pickQuality(readEnvironment(param('quality')));
@@ -41,18 +46,27 @@ async function start() {
     return;
   }
 
-  const loading = createLoadingScreen();
+  // On a slow connection the visitor can switch to the 2D version (User Flow §1).
+  let switchedTo2D = false;
+  const loading = createLoadingScreen({
+    onChoose2D: () => { switchedTo2D = true; loading.remove(); stage.dispose(); showFallback('chosen'); },
+    slowAfter: Number(param('slow')) || 12000,
+  });
   let gltf;
   try {
+    // Dev test switch: ?delay=<ms> simulates a slow connection.
+    if (Number(param('delay')) > 0) await new Promise((resolve) => setTimeout(resolve, Number(param('delay'))));
     const url = param('model') === 'missing' ? `${import.meta.env.BASE_URL}models/does-not-exist.glb` : MODEL_URLS.body;
     gltf = await loadModel(url, (p) => loading.progress(p));
   } catch (error) {
+    if (switchedTo2D) return;
     console.error(error);
     loading.remove();
     stage.dispose();
     showFallback('load-error');
     return;
   }
+  if (switchedTo2D) return;
 
   const model = gltf.scene;
   // Dev test switch: ?drop=torso removes a part, to check the site copes with an incomplete model.
@@ -65,18 +79,18 @@ async function start() {
   const camera = createControls(stage);
   if (registry.temporary) showTemporaryBadge();
 
-  // Phase 6: interaction.
+  // Phase 6: interaction. Phase 7: the UI around it. Both follow the one store.
   const store = createStore();
   const outline = createOutline(stage);
   const interaction = createInteraction({ stage, registry, store, camera, outline });
-  const hint = document.createElement('p');
-  hint.className = 'hint';
-  hint.textContent = t('hints.explode');
-  document.querySelector('.chrome').appendChild(hint);
+  connectNav(nav, store);
+  createToolbar(store);
+  const panel = createPanel(store);
   connectKeyboard(store);
   connectRouter(store).start(); // a deep link opens its state straight away (DEC-026)
 
   loading.done();
+  createHints(store);
   stage.invalidate();
 
   // Drop to the low quality level if the device turns out to be slow (DEC-015).
@@ -87,7 +101,7 @@ async function start() {
     });
   }
 
-  if (import.meta.env.DEV) window.__app = { stage, registry, camera, quality, reason, store, interaction, outline };
+  if (import.meta.env.DEV) window.__app = { stage, registry, camera, quality, reason, store, interaction, outline, panel };
 }
 
 start();

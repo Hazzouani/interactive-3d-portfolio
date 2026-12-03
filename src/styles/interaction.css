@@ -19,10 +19,9 @@
   background: var(--color-accent); border: 0; border-radius: var(--radius-control); padding: 4px 10px; min-height: 32px; cursor: pointer;
 }
 .hint {
-  position: absolute; left: 50%; top: var(--margin); transform: translateX(-50%); margin: 0;
+  position: absolute; left: 50%; bottom: calc(var(--margin) + 52px); transform: translateX(-50%); margin: 0;
   font-size: 14px; line-height: 20px; color: var(--color-text-2); background: var(--color-panel);
   border-radius: var(--radius-control); box-shadow: var(--shadow-panel); padding: 6px 12px; white-space: nowrap;
   opacity: 0; transition: opacity var(--dur-base) var(--ease-out); pointer-events: none;
 }
-.is-exploded .hint { opacity: 1; }
-@media (max-width: 767px) { .hint { top: auto; bottom: calc(var(--margin) + 32px); white-space: normal; text-align: center; width: max-content; max-width: calc(100vw - 2 * var(--margin)); } }
+@media (max-width: 767px) { .hint { bottom: calc(var(--margin) + 108px); white-space: normal; text-align: center; width: max-content; max-width: calc(100vw - 2 * var(--margin)); } }

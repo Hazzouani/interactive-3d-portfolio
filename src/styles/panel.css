@@ -1,0 +1,249 @@
+/* Phase 7 UI (Design System §4, §6, design 4B): the content panel and what
+   goes in it, the section nav, the overview controls and the hints. */
+
+:root {
+  --panel-w: 440px;   /* must match panelOffsetPx() in src/scene/camera.js */
+  --panel-pad: 32px;
+  --header-h: 72px;   /* mobile: identity + contact stay visible above the sheet */
+  --stop-w: 80px;     /* one column of the skill scale */
+}
+@media (max-width: 1279px) { :root { --panel-w: 380px; --panel-pad: 24px; } }
+@media (max-width: 1023px) { :root { --panel-w: calc(50vw - var(--margin)); } }
+@media (max-width: 767px)  { :root { --panel-w: 100vw; --panel-pad: 16px; } }
+
+/* ---------- Panel ---------- */
+.panel {
+  position: absolute; top: var(--margin); right: var(--margin); bottom: var(--margin); z-index: 3;
+  width: var(--panel-w);
+  display: flex; flex-direction: column;
+  background: var(--color-panel); border-radius: var(--radius-panel); box-shadow: var(--shadow-panel);
+  container: panel / inline-size;
+  visibility: hidden;
+  transform: translateX(calc(100% + var(--margin) + 16px));
+  transition: transform var(--dur-panel) var(--ease-in-out), visibility 0s linear var(--dur-panel);
+}
+.panel.is-open {
+  visibility: visible; transform: none;
+  transition: transform var(--dur-panel) var(--ease-out), visibility 0s;
+}
+@media (min-width: 768px) and (max-width: 1023px) { .panel { left: 50vw; width: auto; } }
+@media (max-width: 767px) {
+  .panel {
+    top: var(--header-h); right: 0; bottom: 0; left: 0; width: auto;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+    transform: translateY(calc(100% + 16px));
+  }
+  .panel.is-open { transform: none; }
+}
+
+.panel__close {
+  position: absolute; top: 12px; right: 12px; z-index: 1;
+  display: grid; place-items: center; width: 40px; height: 40px; padding: 0;
+  border: 0; border-radius: var(--radius-control); background: var(--color-panel);
+  color: var(--color-text-2); cursor: pointer; transition: color var(--dur-instant);
+}
+.panel__close:hover { color: var(--color-accent); }
+
+.panel__scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.panel__content { display: flex; flex-direction: column; min-height: 100%; padding: var(--panel-pad); }
+.panel__content.is-entering { animation: enter var(--dur-base) var(--ease-out); }
+
+.panel__header { padding-right: 36px; }
+.panel__eyebrow { margin: 0; font-size: 14px; line-height: 20px; color: var(--color-text-2); }
+.panel__title { margin: 4px 0 0; font: 600 32px/38px var(--font-serif); letter-spacing: -0.005em; color: var(--color-text); }
+.panel__title:focus { outline: none; } /* a focus target for screen readers, not a control */
+.panel__intro { margin: 12px 0 0; font-size: 16px; line-height: 26px; color: var(--color-text-2); max-width: 64ch; }
+.panel__body { display: flex; flex-direction: column; flex: 1 0 auto; margin-top: 24px; }
+
+.panel__footer {
+  display: flex; justify-content: space-between; gap: 8px;
+  padding: 8px calc(var(--panel-pad) - 8px);
+  border-top: 1px solid var(--color-line);
+}
+.panel__step {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 8px; min-width: 0;
+  border-radius: var(--radius-control); font-size: 14px; line-height: 20px;
+  color: var(--color-text-2); text-decoration: none; transition: color var(--dur-instant);
+}
+.panel__step span:not(.panel__step-number) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.panel__step:hover { color: var(--color-accent); }
+.panel__step-number { font: 400 13px/18px var(--font-mono); }
+
+.panel__back {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 0;
+  color: var(--color-text-2); text-decoration: none; transition: color var(--dur-instant);
+}
+.panel__back:hover { color: var(--color-accent); }
+
+.part-label__number { font: 400 13px/18px var(--font-mono); color: var(--color-text-3); }
+.part-label__name { color: var(--color-text-2); }
+
+@keyframes enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- Editorial blocks (Brain, Torso) ---------- */
+.blocks { margin: 0; }
+.blocks__item { padding: 16px 0; border-top: 1px solid var(--color-line); }
+.blocks__item:last-child { border-bottom: 1px solid var(--color-line); }
+.blocks__label { margin: 0 0 4px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--color-text-2); }
+.blocks__text { margin: 0; font-size: 16px; line-height: 26px; color: var(--color-text); max-width: 64ch; }
+
+/* ---------- Skill scale and detail card (design 4B) ---------- */
+.skills { display: flex; flex-direction: column; flex: 1 0 auto; }
+.skill-head, .skill-row { display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) calc(3 * var(--stop-w)); }
+.skill-head { grid-template-columns: minmax(0, 1fr) repeat(3, var(--stop-w)); padding: 0 12px 10px; border-bottom: 1px solid var(--color-line); }
+.skill-head__name { font-size: 14px; line-height: 20px; color: var(--color-text-2); }
+.skill-head__level { font-size: 12px; line-height: 16px; text-align: center; white-space: nowrap; color: var(--color-text-2); transition: color var(--dur-instant); }
+.skill-head__level.is-active { color: var(--color-accent); }
+.skill-list { list-style: none; margin: 0; padding: 0; }
+.skill-list + .skill-head { margin-top: 24px; }
+.skill-row {
+  width: 100%; min-height: 54px; padding: 12px; margin: 0;
+  background: none; border: 0; border-bottom: 1px solid var(--color-line); border-radius: 0;
+  font: 500 16px/22px var(--font-sans); color: var(--color-text); text-align: left; cursor: pointer;
+  transition: background-color var(--dur-instant), color var(--dur-instant);
+}
+.skill-row:hover { background: var(--color-raised); }
+.skill-row.is-selected { background: var(--color-accent-tint); color: var(--color-accent); }
+.skill-row:focus-visible { outline-offset: -2px; }
+.skill-row__name { padding-right: 8px; }
+
+.scale { position: relative; display: block; height: 16px; }
+.scale__track, .scale__fill { position: absolute; top: 50%; left: calc(100% / 6); height: 2px; margin-top: -1px; }
+.scale__track { right: calc(100% / 6); background: var(--color-line); }
+.scale__fill { width: calc(var(--level) * 100% / 3); background: var(--color-accent); }
+.scale__stop {
+  position: absolute; top: 50%; left: calc((var(--stop) * 2 + 1) * 100% / 6);
+  width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--color-line-control);
+}
+.scale__stop.is-passed { background: var(--color-accent); }
+.scale__stop.is-current { width: 14px; height: 14px; margin: -7px 0 0 -7px; background: var(--color-accent); }
+
+.skill-detail { margin-top: auto; padding: 16px 20px; background: var(--color-raised); border-radius: var(--radius-panel); }
+.skill-list:last-of-type { margin-bottom: 24px; }
+.skill-detail.is-entering > * { animation: fade 150ms var(--ease-out); }
+.skill-detail__title { margin: 0 0 4px; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--color-text); }
+.skill-detail__level { color: var(--color-accent); }
+.skill-detail__meaning { margin: 0; font-size: 14px; line-height: 20px; color: var(--color-text); }
+.skill-detail__used { margin: 8px 0 0; font-size: 14px; line-height: 20px; color: var(--color-text-3); }
+.skill-detail__used a { color: var(--color-text); text-underline-offset: 3px; }
+.skill-detail__used a:hover { color: var(--color-accent); }
+
+/* Narrow panels (1024–1279 px, tablet, small phones): the name sits above a
+   full-width scale, so the three level names keep room to breathe. */
+@container panel (max-width: 399px) {
+  .skill-head { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 6px; }
+  .skill-head__name { grid-column: 1 / -1; }
+  .skill-row { grid-template-columns: minmax(0, 1fr); row-gap: 10px; padding: 12px; }
+  .skill-row__name { padding-right: 0; }
+}
+
+/* ---------- Projects ---------- */
+.project-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@container panel (max-width: 360px) { .project-grid { grid-template-columns: minmax(0, 1fr); } }
+.project-grid > li { display: flex; }
+.project-tile {
+  display: flex; flex-direction: column; width: 100%; padding-bottom: 14px; overflow: hidden;
+  background: var(--color-raised); border: 1px solid transparent; border-radius: var(--radius-panel);
+  color: var(--color-text); text-decoration: none; transition: border-color var(--dur-instant);
+}
+.project-tile:hover { border-color: var(--color-accent); color: var(--color-text); }
+.project-tile__visual { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; }
+.project-tile__visual .facets, .project-tile__visual img {
+  position: absolute; left: 0; top: 0; width: 100%; height: calc(100% + 4px); object-fit: cover; display: block;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.project-tile:hover .facets, .project-tile:hover .project-tile__visual img { transform: translateY(-4px); }
+.project-tile__title { display: block; padding: 12px 14px 0; font: 600 18px/22px var(--font-serif); }
+.project-tile__visual--facets .project-tile__title { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 14px 10px; }
+.project-tile__line {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+  padding: 10px 14px 0; font-size: 14px; line-height: 20px; color: var(--color-text-2);
+}
+.project-tile__tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding: 12px 14px 0; }
+.facts .project-tile__tags { padding: 0; margin: 0; }
+.tag {
+  font-size: 12px; line-height: 16px; font-weight: 500; color: var(--color-text-2);
+  background: var(--color-panel); border: 1px solid var(--color-line); border-radius: var(--radius-control); padding: 2px 6px;
+}
+
+.project-detail { display: flex; flex-direction: column; }
+.facts { margin: 0; }
+.facts__row { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-top: 1px solid var(--color-line); }
+.facts__row:last-child { border-bottom: 1px solid var(--color-line); }
+.facts__label { font-size: 14px; line-height: 24px; color: var(--color-text-2); }
+.facts__value { margin: 0; font-size: 16px; line-height: 24px; color: var(--color-text); }
+.facts__value--number { font: 400 13px/24px var(--font-mono); }
+@container panel (max-width: 360px) { .facts__row { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+.project-detail__section { margin-top: 24px; }
+.project-detail__heading { margin: 0 0 8px; font: 600 20px/26px var(--font-serif); }
+.project-detail__text { margin: 0; max-width: 64ch; }
+.project-detail__links { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; }
+.project-detail__images { display: grid; gap: 12px; margin-top: 24px; }
+.project-detail__images img { width: 100%; height: auto; border-radius: var(--radius-panel); }
+
+.button--link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.button[aria-pressed='true'] { border-color: var(--color-accent); color: var(--color-accent); }
+
+/* ---------- Section nav 01–06 (bottom-left) ---------- */
+.sections { position: absolute; left: var(--margin); bottom: calc(var(--margin) - 8px); z-index: 2; }
+.sections__list {
+  display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none;
+  max-width: calc(100vw - 2 * var(--margin) - 240px); /* room for the controls on the right */
+}
+.sections__item { display: flex; align-items: center; }
+/* A soft plate keeps the nav readable where the dark figure passes behind it. */
+.sections__list { background: rgb(243 245 248 / 0.92); border-radius: var(--radius-control); padding: 0 8px; margin-left: -8px; }
+.sections__item:not(:last-child)::after { content: '·'; padding: 0 8px; color: var(--color-text-3); }
+.sections__link {
+  display: inline-flex; align-items: baseline; gap: 6px; padding: 8px 0;
+  font-size: 14px; line-height: 20px; color: var(--color-text-2);
+  text-decoration: none; text-underline-offset: 5px; text-decoration-thickness: 1px;
+  transition: color var(--dur-instant);
+}
+.sections__number { font: 400 13px/18px var(--font-mono); color: var(--color-text-3); transition: color var(--dur-instant); }
+.sections__link:hover, .sections__link:hover .sections__number { color: var(--color-accent); }
+.sections__link[aria-current] { color: var(--color-accent); text-decoration-line: underline; }
+.sections__link[aria-current] .sections__number { color: var(--color-accent); }
+@media (min-width: 768px) {
+  .is-panel-open .sections__list { max-width: calc(100vw - var(--panel-w) - 3 * var(--margin)); }
+}
+
+/* ---------- Overview controls (bottom-right) ---------- */
+.toolbar {
+  position: absolute; right: var(--margin); bottom: var(--margin); z-index: 2; display: flex; gap: 8px;
+  transition: opacity var(--dur-base) var(--ease-out), visibility 0s;
+}
+.toolbar .button { background: var(--color-bg); }
+.kbd {
+  margin-left: 8px; padding: 0 5px; font: 500 11px/16px var(--font-sans); color: var(--color-text-3);
+  border: 1px solid var(--color-line); border-radius: 3px;
+}
+.button[aria-pressed='true'] .kbd { color: var(--color-accent); border-color: currentColor; }
+
+/* With a panel open the controls step aside (Close does what Reset does), and
+   the contact links move left of the panel so they stay visible (REQ-024). */
+@media (min-width: 768px) {
+  .is-panel-open .toolbar { opacity: 0; visibility: hidden; transition: opacity var(--dur-fast), visibility 0s linear var(--dur-fast); }
+  .contact { transition: transform var(--dur-panel) var(--ease-out); }
+  .is-panel-open .contact { transform: translateX(calc(-1 * (var(--panel-w) + var(--margin)))); }
+}
+
+/* ---------- Hints (bottom center, above the nav) ---------- */
+.hint--start.is-visible, .is-exploded .hint--explode { opacity: 1; }
+
+/* ---------- Mobile: bottom bar 01–06 (Design System §9; refined in Phase 9) ---------- */
+@media (max-width: 767px) {
+  .sections { left: var(--margin); right: var(--margin); bottom: var(--margin); }
+  .sections__list { max-width: none; flex-wrap: nowrap; justify-content: space-between; gap: 4px; background: none; padding: 0; margin: 0; }
+  .sections__item::after { display: none; }
+  .sections__link {
+    justify-content: center; align-items: center; min-width: 44px; min-height: 44px; padding: 0 8px;
+    background: var(--color-panel); border: 1px solid var(--color-line); border-radius: var(--radius-control);
+  }
+  .sections__number { font-size: 14px; color: var(--color-text-2); }
+  .sections__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sections__link[aria-current] { border-color: var(--color-accent); text-decoration-line: none; }
+  .toolbar { bottom: calc(var(--margin) + 56px); }
+  .panel__step { min-height: 44px; }
+}

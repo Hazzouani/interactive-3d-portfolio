@@ -9,16 +9,19 @@ import en from './locales/en.json';
 const locales = { en };
 let current = site.defaultLocale;
 
+export const LEVELS = Object.freeze(['learning', 'comfortable', 'experienced']);
+
 export function setLocale(locale) {
   if (!locales[locale]) throw new Error(`Unknown locale "${locale}"`);
   current = locale;
 }
 
+const lookup = (dict, key) => key.split('.').reduce((node, k) => (node == null ? undefined : node[k]), dict);
+
 /** Translate a dotted key, e.g. t('parts.leftArm.title'). Falls back to the
  *  default locale; a missing key returns the key itself so it is easy to spot. */
 export function t(key, locale = current) {
-  const lookup = (dict) => key.split('.').reduce((node, k) => (node == null ? undefined : node[k]), dict);
-  const value = lookup(locales[locale]) ?? lookup(locales[site.defaultLocale]);
+  const value = maybe(key, locale);
   if (value === undefined) {
     if (import.meta.env?.DEV) console.warn(`[content] missing text: ${key}`);
     return key;
@@ -26,32 +29,100 @@ export function t(key, locale = current) {
   return value;
 }
 
+/** Like t(), but for optional text: returns undefined (no warning) when the
+ *  key is missing or empty, so the UI can leave the field out (REQ-021). */
+export function maybe(key, locale = current) {
+  const value = lookup(locales[locale], key) ?? lookup(locales[site.defaultLocale], key);
+  if (value == null || (typeof value === 'string' && !value.trim())) return undefined;
+  if (Array.isArray(value) && !value.length) return undefined;
+  return value;
+}
+
+/** t() with {placeholders}: tf('panel.next', { label: 'Torso' }). */
+export const tf = (key, values = {}) => fill(t(key), values);
+export const fill = (text, values = {}) => String(text).replace(/\{(\w+)\}/g, (_, k) => values[k] ?? '');
+
 export const getSite = () => site;
 export const getParts = () => parts;
 export const getPart = (id) => parts.find((p) => p.id === id);
+export const getPartBySlug = (slug) => parts.find((p) => p.slug === slug);
 export const getSkills = (partId) => skills.filter((s) => !partId || s.part === partId);
 /** Visible projects only, in display order (REQ-020a: hidden ones never reach the UI). */
 export const getProjects = () => projects.filter((p) => p.visible).sort((a, b) => a.order - b.order);
 export const getProject = (id) => getProjects().find((p) => p.id === id);
+
+/** The item `delta` steps away from `id` in `list`, wrapping around (01 → 06 → 01). */
+export function cycle(list, id, delta) {
+  const i = list.findIndex((x) => x.id === id);
+  if (i < 0 || !list.length) return undefined;
+  return list[(i + delta + list.length * Math.abs(delta)) % list.length];
+}
+
+/** A part's skills split into its groups (left leg: languages, databases), in
+ *  data order. Parts without groups get one group whose label is the table header. */
+export function getSkillGroups(partId) {
+  const groups = [];
+  for (const skill of getSkills(partId)) {
+    const id = skill.group ?? null;
+    let group = groups.find((g) => g.id === id);
+    if (!group) {
+      const label = id ? t(`parts.${partId}.groups.${id}`) : (maybe(`parts.${partId}.tableHeader`) ?? t('skills.tableHeader'));
+      group = { id, label, skills: [] };
+      groups.push(group);
+    }
+    group.skills.push(skill);
+  }
+  return groups;
+}
+
+/** Visible projects that use a skill, for its "Used in" line (REQ-019). */
+export const getSkillProjects = (skill) => skill.projects.map(getProject).filter(Boolean);
+
+/** The fields of a project's detail view, in display order, leaving out every
+ *  field that has no real content (REQ-021). */
+export function getProjectFields(id) {
+  const project = getProject(id);
+  if (!project) return [];
+  const text = (k) => maybe(`projects.${id}.${k}`);
+  const fields = [
+    { key: 'role', kind: 'text', value: text('role') },
+    { key: 'tech', kind: 'list', value: project.tech?.length ? project.tech : undefined },
+    { key: 'period', kind: 'number', value: project.period || undefined },
+    { key: 'challenges', kind: 'long', value: text('challenges') },
+    { key: 'learned', kind: 'long', value: text('learned') },
+    { key: 'github', kind: 'link', value: project.links?.github || undefined },
+    { key: 'demo', kind: 'link', value: project.links?.demo || undefined },
+  ];
+  return fields.filter((f) => f.value !== undefined).map((f) => ({ ...f, label: t(`fields.${f.key}`) }));
+}
+
+/** Project images with their alt text (alt text lives in the locale file). */
+export const getProjectImages = (id) => (getProject(id)?.images ?? []).map((img) => ({ src: img.src, alt: maybe(img.alt) ?? '' }));
 
 /** Integrity check used by the tests: every reference points at something real. */
 export function validateContent(data = { site, parts, skills, projects, locales }) {
   const errors = [];
   const partIds = new Set(data.parts.map((p) => p.id));
   const projectIds = new Set(data.projects.map((p) => p.id));
-  const levels = ['learning', 'comfortable', 'experienced'];
   const dupes = (list) => list.filter((x, i) => list.indexOf(x) !== i);
   for (const d of dupes(data.parts.map((p) => p.id))) errors.push(`duplicate part id ${d}`);
   for (const d of dupes(data.projects.map((p) => p.id))) errors.push(`duplicate project id ${d}`);
   for (const d of dupes(data.skills.map((s) => s.id))) errors.push(`duplicate skill id ${d}`);
   for (const s of data.skills) {
     if (!partIds.has(s.part)) errors.push(`skill ${s.id}: unknown part ${s.part}`);
-    if (!levels.includes(s.level)) errors.push(`skill ${s.id}: unknown level ${s.level}`);
+    if (!LEVELS.includes(s.level)) errors.push(`skill ${s.id}: unknown level ${s.level}`);
     for (const p of s.projects) if (!projectIds.has(p)) errors.push(`skill ${s.id}: unknown project ${p}`);
   }
   for (const [code, dict] of Object.entries(data.locales)) {
-    for (const p of data.parts) if (!dict.parts?.[p.id]?.title) errors.push(`${code}: missing title for part ${p.id}`);
-    for (const l of levels) if (!dict.levels?.[l]?.meaning) errors.push(`${code}: missing meaning for level ${l}`);
+    for (const p of data.parts) {
+      const text = dict.parts?.[p.id];
+      if (!text?.title) errors.push(`${code}: missing title for part ${p.id}`);
+      if (p.panel === 'blocks' && !(Array.isArray(text?.blocks) && text.blocks.length && text.blocks.every((b) => b.label && b.text))) {
+        errors.push(`${code}: part ${p.id} needs text blocks with a label and text`);
+      }
+    }
+    for (const s of data.skills) if (s.group && !dict.parts?.[s.part]?.groups?.[s.group]) errors.push(`${code}: missing group name ${s.part}.${s.group}`);
+    for (const l of LEVELS) if (!dict.levels?.[l]?.meaning) errors.push(`${code}: missing meaning for level ${l}`);
     for (const p of data.projects) if (!dict.projects?.[p.id]?.line) errors.push(`${code}: missing line for project ${p.id}`);
   }
   return errors;

@@ -13,40 +13,71 @@
     "opened": "{label} — {title} opened",
     "overview": "Back to the overview",
     "exploded": "All six parts pulled apart. Press 1 to 6 to open one.",
-    "project": "{name} opened"
+    "project": "{name} opened",
+    "navItem": "{number} {label} — {title}",
+    "skill": "{name}, {level}",
+    "panelNav": "More sections"
+  },
+  "nav": {
+    "label": "Sections"
+  },
+  "toolbar": {
+    "label": "View",
+    "explode": "Explode all",
+    "reset": "Reset view"
+  },
+  "panel": {
+    "close": "Close",
+    "previous": "Previous: {number} {label}",
+    "next": "Next: {number} {label}",
+    "allProjects": "All projects",
+    "nextProject": "Next project: {name}"
   },
   "parts": {
     "brain": {
       "label": "Brain",
       "theme": "about",
-      "title": "About",
-      "intro": "",
-      "blocks": []
+      "title": "About me",
+      "intro": "I don't just have ideas — I turn them into real projects and keep pushing until they work.",
+      "blocks": [
+        { "label": "Who I am", "text": "A builder who turns ideas into reality. Ambitious, curious, analytical, creative and entrepreneurial." },
+        { "label": "Why software", "text": "I believe software development is the future." },
+        { "label": "What drives me", "text": "Learning new things, improving my skills, and turning massive ideas into real projects." },
+        { "label": "How I solve problems", "text": "First I make sure I understand the problem. Then I break it into smaller parts and solve them one by one." },
+        { "label": "Off-screen", "text": "When I'm not coding, I'm working out." },
+        { "label": "What I'm looking for", "text": "An internship first, then a job as a software developer." }
+      ]
     },
     "torso": {
       "label": "Torso",
       "theme": "foundation",
       "title": "Foundation and development",
-      "intro": "",
-      "blocks": []
+      "intro": "How I work, and how I keep developing myself.",
+      "blocks": [
+        { "label": "Education", "text": "Software Developer, year 2, at Grafisch Lyceum Rotterdam." },
+        { "label": "How I work", "text": "I was lead developer on the team project TideHaven. On Ontkoking, another team project, I built the add-recipe page and designed the database." },
+        { "label": "How I keep growing", "text": "I keep learning new things and improving my skills, and I keep pushing big ideas until they become real projects." },
+        { "label": "Tools I work with", "text": "AI tools are part of how I build: Claude Code, Codex and Gemini. Git and GitHub for version control." }
+      ]
     },
     "leftArm": {
       "label": "Left arm",
       "theme": "tools",
       "title": "Tools and skills",
-      "intro": "Pick a tool to see what the level means and where I used it."
+      "intro": "Pick a tool to see what the level means and where I used it.",
+      "tableHeader": "Tool"
     },
     "rightArm": {
       "label": "Right arm",
       "theme": "projects",
       "title": "Projects and creativity",
-      "intro": ""
+      "intro": "Pick a project to see what I built and my role in it."
     },
     "leftLeg": {
       "label": "Left leg",
       "theme": "back-end",
       "title": "Back-end development",
-      "intro": "",
+      "intro": "Pick a technology to see what the level means and where I used it.",
       "groups": {
         "languages": "Languages",
         "databases": "Databases"
@@ -56,7 +87,8 @@
       "label": "Right leg",
       "theme": "front-end",
       "title": "Front-end development",
-      "intro": ""
+      "intro": "Pick a technology to see what the level means and where I used it.",
+      "tableHeader": "Technology"
     }
   },
   "levels": {
@@ -102,21 +134,26 @@
     "challenges": "Challenges",
     "learned": "What I learned",
     "github": "GitHub",
-    "demo": "Live demo"
+    "demo": "Live demo",
+    "images": "Images"
   },
   "loading": {
     "label": "Assembling",
-    "progress": "Loading the 3D figure"
+    "progress": "Loading the 3D figure",
+    "view2d": "View 2D version"
   },
   "fallback": {
-    "title": "The 3D view couldn't load",
-    "text": "Your browser or device couldn't start the 3D figure. You can still contact me, or try again.",
-    "retry": "Try again"
+    "error": "The 3D view couldn't load. Here's everything in 2D.",
+    "chosen": "You're viewing the 2D version of this portfolio.",
+    "retry": "Retry 3D",
+    "open3d": "View in 3D"
   },
   "model": {
     "temporary": "Temporary mannequin — the final figure is being modeled"
   },
   "hints": {
+    "start": "Click a part to explore",
+    "startTouch": "Tap a part to explore",
     "explode": "Click a part to open it · E or Esc to reassemble",
     "open": "Open",
     "brainLoading": "brain {p}%"

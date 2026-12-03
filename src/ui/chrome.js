@@ -1,5 +1,7 @@
-// Identity and contact (always visible, REQ-024). Text comes from content only.
+// Identity, contact (always visible, REQ-024) and the section nav (REQ-059).
+// Text comes from content only. Needs no 3D, so the 2D version uses it too.
 import { getSite, t } from '../content/index.js';
+import { renderNav } from './nav.js';
 
 export function renderChrome(doc = document) {
   const site = getSite();
@@ -21,6 +23,8 @@ export function renderChrome(doc = document) {
 
   for (const node of doc.querySelectorAll('[data-text]')) node.textContent = t(node.dataset.text);
   doc.getElementById('stage').setAttribute('aria-label', t('a11y.stage'));
+
+  return { nav: renderNav(doc) };
 }
 
 function el(doc, tag, className, text) {

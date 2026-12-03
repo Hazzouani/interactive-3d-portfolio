@@ -15,6 +15,24 @@ export function createAssembly(stage, registry) {
   let active = null;
   const noRaycast = (o) => { o.raycast = () => {}; return o; };
 
+  // Fixed-size buffers, written in place every frame. Calling setFromPoints()
+  // with more points than the buffer holds is ignored by three.js, which left
+  // the ticks empty and flooded the console (BUG-006).
+  const MAX_TICK_POINTS = 128;
+  const buffer = (points) => {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(points * 3), 3).setUsage(THREE.DynamicDrawUsage));
+    geometry.setDrawRange(0, 0);
+    return geometry;
+  };
+  const write = (geometry, points) => {
+    const position = geometry.attributes.position;
+    const count = Math.min(points.length, position.count);
+    for (let i = 0; i < count; i++) position.setXYZ(i, points[i].x, points[i].y, points[i].z);
+    position.needsUpdate = true;
+    geometry.setDrawRange(0, count);
+  };
+
   const ghostOf = (part) => {
     const ghost = new THREE.Group();
     part.object.updateMatrixWorld(true);
@@ -38,7 +56,7 @@ export function createAssembly(stage, registry) {
     const { part, line, ticks } = active;
     const from = part.object.parent.localToWorld(part.rest.position.clone());
     const to = part.object.getWorldPosition(new THREE.Vector3());
-    line.geometry.setFromPoints([from, to]);
+    write(line.geometry, [from, to]);
     line.computeLineDistances();
     const dir = to.clone().sub(from);
     const length = dir.length();
@@ -48,7 +66,7 @@ export function createAssembly(stage, registry) {
       const p = from.clone().addScaledVector(dir, d / length);
       points.push(p.clone().add(side), p.clone().sub(side));
     }
-    ticks.geometry.setFromPoints(points);
+    write(ticks.geometry, points);
     active.midpoint = from.clone().lerp(to, 0.5);
     active.mm = Math.round(length * 1000);
   };
@@ -61,8 +79,10 @@ export function createAssembly(stage, registry) {
       this.hide();
       const part = registry.parts.get(id);
       if (!part || id === 'brain' || id === 'torso') return;
-      const line = noRaycast(new THREE.Line(new THREE.BufferGeometry(), lineMaterial));
-      const ticks = noRaycast(new THREE.LineSegments(new THREE.BufferGeometry(), tickMaterial));
+      const line = noRaycast(new THREE.Line(buffer(2), lineMaterial));
+      const ticks = noRaycast(new THREE.LineSegments(buffer(MAX_TICK_POINTS), tickMaterial));
+      line.frustumCulled = false; // the buffers are rewritten every frame, so skip bounding volumes
+      ticks.frustumCulled = false;
       group.add(line, ticks);
       active = { part, line, ticks, ghost: ghostOf(part), midpoint: null, mm: 0 };
       update();

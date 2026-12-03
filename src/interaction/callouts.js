@@ -69,15 +69,15 @@ export function createCallouts(stage, doc = document) {
       item.label.style.transform = `translate(${Math.round(x)}px, ${Math.round(end.y - 10)}px)`;
       for (const el of [item.line, item.dot, item.label]) el.style.visibility = show ? '' : 'hidden';
     }
-    if (readout) {
-      const r = readout();
-      if (r) {
-        const p = toScreen(r.position);
-        readoutEl.textContent = `+${r.mm} mm`;
-        readoutEl.style.transform = `translate(${Math.round(p.x + 10)}px, ${Math.round(p.y - 26)}px)`;
-        readoutEl.hidden = false;
-      } else readoutEl.hidden = true;
-    }
+    // Hide the readout whenever there is nothing to measure, including when the
+    // readout source itself was cleared (BUG-005).
+    const r = readout?.();
+    if (r) {
+      const p = toScreen(r.position);
+      readoutEl.textContent = `+${r.mm} mm`;
+      readoutEl.style.transform = `translate(${Math.round(p.x + 10)}px, ${Math.round(p.y - 26)}px)`;
+      readoutEl.hidden = false;
+    } else readoutEl.hidden = true;
   };
   const readoutEl = doc.createElement('div');
   readoutEl.className = 'callout callout--readout is-in';
@@ -99,6 +99,6 @@ export function createCallouts(stage, doc = document) {
       }
       stage.invalidate();
     },
-    setReadout(fn) { readout = fn; stage.invalidate(); },
+    setReadout(fn) { readout = fn; if (!fn) readoutEl.hidden = true; stage.invalidate(); },
   };
 }

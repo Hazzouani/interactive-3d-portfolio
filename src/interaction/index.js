@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { PART_IDS } from '../model/parts.js';
-import { getPart, getProject, t } from '../content/index.js';
+import { fill, getPart, getProject, t } from '../content/index.js';
 import { createPoses } from './poses.js';
 import { createAssembly } from './assembly.js';
 import { createCallouts } from './callouts.js';
@@ -9,8 +9,6 @@ import { createHatch } from './hatch.js';
 import { createProjectObjects } from './objects.js';
 import { createPicker } from './picker.js';
 import { createAnnouncer } from '../ui/announcer.js';
-
-const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k] ?? '');
 
 /** Wires the interaction state to the 3D scene (Phase 6). The store is the
  *  only thing that decides; everything here just follows it. */
@@ -68,7 +66,7 @@ export function createInteraction({ stage, registry, store, camera, outline, doc
   };
 
   let lastFocusKey = '';
-  function render(state, prev) {
+  function render(state, prev, action) {
     poses.apply(state);
 
     // Outline: what the pointer is on, plus what is selected.
@@ -108,6 +106,8 @@ export function createInteraction({ stage, registry, store, camera, outline, doc
     if (focusKey !== lastFocusKey) {
       lastFocusKey = focusKey;
       camera.setView(computeView(state, centers, stage.size.width));
+    } else if (action?.type === 'reset') {
+      camera.reset(); // "Reset view" in the overview undoes any rotation or zoom
     }
 
     doc.body.classList.toggle('is-exploded', state.mode === 'exploded');

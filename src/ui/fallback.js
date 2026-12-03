@@ -1,25 +1,54 @@
-import { getSite, t } from '../content/index.js';
+import { getParts, getProjects, getSite, maybe, t } from '../content/index.js';
+import { h, icon, partLabel } from './dom.js';
+import { renderPartBody } from './panel.js';
+import { projectHref, renderProjectDetail } from './projects.js';
 
-/** Shown when the 3D view can't run (no WebGL, or the model failed to load).
- *  For now: a message, contact links and a retry button. The complete 2D
- *  version with all content is built in Phase 7 (T07.14, REQ-060). */
+/** The 2D version (REQ-060, User Flow §5): the same header and contact, then
+ *  the six sections as numbered blocks with all content, rendered from the
+ *  same data as the 3D panels. Used when WebGL is missing, the model fails to
+ *  load, or the visitor picks it on a slow connection.
+ *  reason: 'no-webgl' | 'load-error' | 'chosen' */
 export function showFallback(reason, doc = document) {
   doc.body.classList.add('is-fallback');
   doc.body.dataset.fallback = reason;
-  const site = getSite();
-  const box = doc.createElement('section');
-  box.className = 'fallback';
-  box.setAttribute('role', 'alert');
-  box.innerHTML = '<h1 class="fallback__title"></h1><p class="fallback__text"></p><p class="fallback__contact"><a data-k="email"></a> · <a data-k="github"></a></p><button type="button" class="button"></button>';
-  box.querySelector('.fallback__title').textContent = t('fallback.title');
-  box.querySelector('.fallback__text').textContent = t('fallback.text');
-  const email = box.querySelector('[data-k="email"]');
-  email.href = `mailto:${site.contact.email}`; email.textContent = t('contact.email');
-  const github = box.querySelector('[data-k="github"]');
-  github.href = site.contact.github; github.textContent = t('contact.github');
-  const retry = box.querySelector('button');
-  retry.textContent = t('fallback.retry');
-  retry.addEventListener('click', () => location.reload());
-  doc.body.appendChild(box);
-  return box;
+  doc.getElementById('stage')?.setAttribute('hidden', '');
+
+  // In 2D the name is the page heading.
+  const name = doc.querySelector('.identity__name');
+  if (name && name.tagName !== 'H1') name.replaceWith(h('h1', { class: 'identity__name', text: getSite().name }));
+
+  const chosen = reason === 'chosen';
+  const notice = h('div', { class: 'flat__notice', role: chosen ? null : 'alert' },
+    h('p', { class: 'flat__notice-text', text: t(chosen ? 'fallback.chosen' : 'fallback.error') }),
+    h('button', { type: 'button', class: 'button', onclick: () => location.reload() }, t(chosen ? 'fallback.open3d' : 'fallback.retry')),
+  );
+
+  const main = h('main', { class: 'flat', id: 'main' }, notice, getParts().map(section));
+  doc.body.appendChild(main);
+
+  // A deep link (#left-arm, #right-arm/tidehaven) lands on its section.
+  const target = location.hash && doc.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (target) requestAnimationFrame(() => target.scrollIntoView());
+  return main;
+}
+
+function section(part) {
+  const titleId = `${part.slug}-title`;
+  const intro = maybe(`parts.${part.id}.intro`);
+  return h('section', { class: 'flat__section', id: part.slug, 'aria-labelledby': titleId },
+    h('p', { class: 'panel__eyebrow' }, partLabel(part.number, t(`parts.${part.id}.label`))),
+    h('h2', { class: 'flat__title', id: titleId, text: t(`parts.${part.id}.title`) }),
+    intro ? h('p', { class: 'panel__intro', text: intro }) : null,
+    h('div', { class: 'flat__body' }, renderPartBody(part.id)),
+    part.panel === 'projects' ? getProjects().map(project) : null,
+  );
+}
+
+function project(p) {
+  return h('article', { class: 'flat__project', id: projectHref(p.id).slice(1), 'aria-labelledby': `project-${p.id}-title` },
+    h('p', { class: 'panel__eyebrow' }, h('a', { class: 'panel__back', href: '#right-arm' }, icon('left'), h('span', { text: t('panel.allProjects') }))),
+    h('h3', { class: 'flat__project-title', id: `project-${p.id}-title`, text: p.name }),
+    h('p', { class: 'panel__intro', text: t(`projects.${p.id}.line`) }),
+    renderProjectDetail(p.id, { headingLevel: 4 }),
+  );
 }

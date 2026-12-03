@@ -6,6 +6,9 @@
 .chrome > * { pointer-events: auto; }
 
 .identity { position: absolute; left: var(--margin); top: var(--margin); }
+/* Soft plates (the studio color) keep the text readable when the dark figure
+   passes behind it in close-up views; on the plain background they're invisible. */
+.identity, .contact { background: rgb(243 245 248 / 0.92); border-radius: var(--radius-control); padding: 2px 8px; margin: -2px -8px; }
 .identity__name { margin: 0; font-family: var(--font-serif); font-weight: 600; font-size: 20px; line-height: 26px; }
 .identity__role { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: var(--color-text-2); }
 
