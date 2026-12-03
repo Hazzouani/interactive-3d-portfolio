@@ -32,7 +32,9 @@
     "previous": "Previous: {number} {label}",
     "next": "Next: {number} {label}",
     "allProjects": "All projects",
-    "nextProject": "Next project: {name}"
+    "nextProject": "Next project: {name}",
+    "read": "Read",
+    "less": "Show less"
   },
   "parts": {
     "brain": {

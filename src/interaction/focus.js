@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { overviewView, panelOffsetPx } from '../scene/camera.js';
+import { overviewBand, overviewView, panelOffsetPx } from '../scene/camera.js';
 
 const deg = THREE.MathUtils.degToRad;
 
@@ -20,11 +20,21 @@ const viewAround = (target, { azimuth, elevation, distance }) => ({
   position: target.clone().add(new THREE.Vector3().setFromSpherical(new THREE.Spherical(distance, deg(90 - elevation), deg(azimuth)))),
 });
 
-/** centers: id -> function returning the world point to look at when selected. */
-export function computeView(state, centers, width, height) {
+/** centers: id -> function returning the world point to look at when selected.
+ *  cover: on phones, how many pixels the peek bar covers at the bottom (DEC-045);
+ *  the part is framed in the space between the header and the bar. */
+export function computeView(state, centers, width, height, { cover = 0 } = {}) {
   if (state.mode === 'exploded') return overviewView(width, height, { explode: true });
   if (state.mode === 'selected' && centers[state.selected]) {
-    return { ...viewAround(centers[state.selected](), PART_VIEWS[state.selected]), offsetPx: panelOffsetPx(width), offsetPy: 0 };
+    const view = PART_VIEWS[state.selected];
+    if (width < 768 && cover > 0 && height) {
+      const top = overviewBand(width).top;
+      const free = Math.max(160, height - top - cover);
+      const distance = view.distance * Math.min(3, Math.max(1, (height * 0.85) / free));
+      const offsetPy = Math.round(height / 2 - (top + height - cover) / 2);
+      return { ...viewAround(centers[state.selected](), { ...view, distance }), offsetPx: 0, offsetPy };
+    }
+    return { ...viewAround(centers[state.selected](), view), offsetPx: panelOffsetPx(width), offsetPy: 0 };
   }
   return overviewView(width, height);
 }

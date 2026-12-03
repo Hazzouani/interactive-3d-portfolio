@@ -17,7 +17,7 @@ export function renderPartBody(partId) {
  *  (desktop/tablet) or a sheet from the bottom (mobile). It only reads the
  *  interaction state; every link in it is a deep link (#left-arm,
  *  #right-arm/tidehaven), so the router turns clicks into state changes. */
-export function createPanel(store, { doc = document, container = doc.querySelector('.chrome') } = {}) {
+export function createPanel(store, { doc = document, container = doc.querySelector('.chrome'), onCover } = {}) {
   const eyebrow = h('p', { class: 'panel__eyebrow' });
   const title = h('h1', { class: 'panel__title', id: 'panel-title', tabindex: '-1' });
   const intro = h('p', { class: 'panel__intro' });
@@ -31,7 +31,11 @@ export function createPanel(store, { doc = document, container = doc.querySelect
   const prev = h('a', { class: 'panel__step panel__step--prev' });
   const next = h('a', { class: 'panel__step panel__step--next' });
   const footer = h('nav', { class: 'panel__footer', 'aria-label': t('a11y.panelNav') }, prev, next);
-  const root = h('section', { class: 'panel', id: 'panel', 'aria-labelledby': 'panel-title' }, close, scroller, footer);
+  // Phones (DEC-045): the panel opens as a small peek bar over the figure; "Read"
+  // grows it to show the content, "Show less" shrinks it again.
+  body.id = 'panel-body';
+  const read = h('button', { type: 'button', class: 'button panel__read', 'aria-controls': 'panel-body', 'aria-expanded': 'false', onclick: () => setReading(!reading) });
+  const root = h('section', { class: 'panel', id: 'panel', 'aria-labelledby': 'panel-title' }, close, scroller, read, footer);
   root.inert = true;
   container.append(root);
 
@@ -73,6 +77,25 @@ export function createPanel(store, { doc = document, container = doc.querySelect
   let key = '';
   let isOpen = false;
   let opener = null;
+  let reading = false;
+  const phone = typeof matchMedia === 'function' ? matchMedia('(max-width: 767px)') : null;
+
+  // How much of the screen the panel covers at the bottom on phones, so the
+  // camera can frame the part above it (DEC-045). 0 when closed or on larger screens.
+  const reportCover = () => {
+    if (!onCover) return;
+    const view = doc.defaultView;
+    onCover(phone?.matches && isOpen && view ? view.innerHeight - root.offsetTop : 0);
+  };
+  const setReading = (on) => {
+    reading = on;
+    root.classList.toggle('is-reading', on);
+    read.setAttribute('aria-expanded', String(on));
+    read.replaceChildren(h('span', { text: t(on ? 'panel.less' : 'panel.read') }), icon(on ? 'down' : 'up', 16));
+    if (on) scroller.scrollTop = 0;
+    reportCover();
+  };
+  if (typeof ResizeObserver === 'function') new ResizeObserver(reportCover).observe(root);
 
   function render(state) {
     const open = state.mode === 'selected' && Boolean(getPart(state.selected));
@@ -83,6 +106,9 @@ export function createPanel(store, { doc = document, container = doc.querySelect
     const prevKey = key;
 
     if (open && nextKey !== key) {
+      // A part opens as a peek bar; a project (or a direct link to one) is content, so it opens read.
+      if (!wasOpen) setReading(Boolean(state.project));
+      else if (state.project && !reading) setReading(true);
       key = nextKey;
       fill(state);
       scroller.scrollTop = 0;
@@ -93,6 +119,7 @@ export function createPanel(store, { doc = document, container = doc.querySelect
       if (open) root.inert = false;
       root.classList.toggle('is-open', open);
       doc.body.classList.toggle('is-panel-open', open);
+      reportCover();
     }
 
     // Focus (User Flow §5): opening moves focus to the title; closing returns
@@ -116,28 +143,12 @@ export function createPanel(store, { doc = document, container = doc.querySelect
     }
   }
 
+  setReading(false);
   store.subscribe(render);
   render(store.get());
-  // On phones the panel covers the screen, so it behaves as a modal dialog:
-  // Tab stays inside it until it's closed with × or Esc (User Flow §5, T09.4).
-  // On larger screens it's a non-modal region beside the figure.
-  const phone = typeof matchMedia === 'function' ? matchMedia('(max-width: 767px)') : null;
-  const applyRole = () => {
-    if (phone?.matches) { root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); }
-    else { root.removeAttribute('role'); root.removeAttribute('aria-modal'); }
-  };
-  phone?.addEventListener?.('change', applyRole);
-  applyRole();
-  root.addEventListener('keydown', (e) => {
-    if (e.key !== 'Tab' || !phone?.matches || !isOpen) return;
-    const items = [...root.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((el) => el.getClientRects().length > 0);
-    if (!items.length) return;
-    const first = items[0];
-    const last = items[items.length - 1];
-    const inList = items.includes(doc.activeElement);
-    if (e.shiftKey && (doc.activeElement === first || !inList)) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && (doc.activeElement === last || !inList)) { e.preventDefault(); first.focus(); }
-  });
+  // The panel is a non-modal region on every screen: on phones the figure and the
+  // 01–06 bar stay visible around the peek bar (DEC-045 replaces the phone dialog of DEC-043).
+  phone?.addEventListener?.('change', reportCover);
 
-  return { root, render, get isOpen() { return isOpen; } };
+  return { root, render, get isOpen() { return isOpen; }, get reading() { return reading; }, setReading };
 }

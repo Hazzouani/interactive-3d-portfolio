@@ -30,6 +30,18 @@ describe('camera focus', () => {
     expect(v.position.x).toBeGreaterThan(v.target.x); // left arm: camera on its (+x) side
     expect(v.offsetPx).toBeGreaterThan(0);
   });
+
+  it('on phones, frames the selected part in the space above the peek bar (DEC-045)', () => {
+    const free = computeView({ mode: 'selected', selected: 'leftArm' }, centers, 390, 844);
+    expect(free.offsetPy).toBe(0); // nothing covers the screen yet
+    const peek = computeView({ mode: 'selected', selected: 'leftArm' }, centers, 390, 844, { cover: 240 });
+    // The free space runs from the header (104 px) to the bar's top (844 - 240); its middle is 354 px, 68 px above the screen's.
+    expect(peek.offsetPy).toBe(68);
+    // Less space, so the camera moves back to keep the part whole.
+    expect(peek.position.distanceTo(peek.target)).toBeGreaterThan(free.position.distanceTo(free.target));
+    // Desktop ignores the cover: its panel sits beside the figure.
+    expect(computeView({ mode: 'selected', selected: 'leftArm' }, centers, 1440, 900, { cover: 240 }).offsetPy).toBe(0);
+  });
 });
 
 describe('lock easing', () => {

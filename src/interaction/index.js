@@ -105,7 +105,7 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
     const focusKey = `${state.mode}:${state.selected}`;
     if (focusKey !== lastFocusKey) {
       lastFocusKey = focusKey;
-      camera.setView(computeView(state, centers, stage.size.width, stage.size.height));
+      camera.setView(computeView(state, centers, stage.size.width, stage.size.height, { cover }));
     } else if (action?.type === 'reset') {
       camera.reset(); // "Reset view" in the overview undoes any rotation or zoom
     }
@@ -154,8 +154,17 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
     },
   });
 
+  // On phones the peek bar covers the bottom of the screen; reframe when its height changes (DEC-045).
+  let cover = 0;
+  const setCover = (px) => {
+    const next = Math.max(0, Math.round(px));
+    if (Math.abs(next - cover) < 2) return;
+    cover = next;
+    if (store.get().mode === 'selected') { lastFocusKey = ''; render(store.get()); }
+  };
+
   store.subscribe(render);
   stage.onResize(() => { lastFocusKey = ''; render(store.get()); });
   render(store.get());
-  return { poses, hatch, objects, render };
+  return { poses, hatch, objects, render, setCover };
 }

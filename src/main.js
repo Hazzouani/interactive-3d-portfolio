@@ -97,7 +97,7 @@ async function start() {
   const interaction = createInteraction({ stage, registry, store, camera, outline, onPoseEvent: (name) => sound.play(name) });
   connectNav(nav, store);
   createToolbar(store);
-  const panel = createPanel(store);
+  const panel = createPanel(store, { onCover: interaction.setCover });
   createSoundToggle(sound);
   connectKeyboard(store);
   const deepLink = hashToState(location.hash).mode !== 'overview';
