@@ -1,13 +1,13 @@
 import { getSite, t } from '../content/index.js';
 import { prefersReducedMotion } from '../animation/tween.js';
 import { h } from './dom.js';
+import { projectBrain, STILL_ANGLE, TURN_MS } from './spinningBrain.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 /** The glass head as seen from the front: a hexagon, point up (viewBox -30…30). */
 const HEX = '0,-22 19,-11 19,11 0,22 -19,11 -19,-11';
 const HEX_SHARE = 44 / 60; // the hexagon's height as a share of the SVG box
 const GLASS = ['-19,-11 -8,0 0,-22 10,2 19,-11', '-8,0 0,22 10,2 19,11', '-8,0 10,2', '-19,11 -8,0'];
-const BRAIN = [['tone-1', '0,-9 8,-5 9,3 0,6 -8,2'], ['tone-2', '-8,2 0,6 2,10 -7,8'], ['tone-3', '0,6 9,3 2,10']];
 const IGNORED_KEYS = new Set(['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock']);
 
 /** The head takes at least this long to draw itself (DEC-042), so visitors see
@@ -55,8 +55,23 @@ const svgEl = (tag, attrs) => {
  *  start screen. After 12 s of real loading a quiet "View 2D version" link appears. */
 export function createLoadingScreen({ doc = document, onChoose2D, slowAfter = 12000, minDuration = LOADING_MIN_MS } = {}) {
   const svg = svgEl('svg', { class: 'loading__svg', viewBox: '-30 -30 60 60', 'aria-hidden': 'true' });
+  // Hicham's brain, turning slowly so it shows the front and the side (DEC-052):
+  // a wireframe while loading, flat-shaded facets once ready. Still under reduced motion.
   const brain = svgEl('g', { class: 'loading__brain' });
-  for (const [tone, points] of BRAIN) brain.append(svgEl('polygon', { class: tone, points }));
+  const facets = [];
+  const drawBrain = (angle) => {
+    const shown = projectBrain(angle);
+    while (facets.length < shown.length) { const p = svgEl('polygon', {}); facets.push(p); brain.append(p); }
+    shown.forEach((f, i) => {
+      facets[i].setAttribute('points', f.points.map((n) => n.toFixed(1)).join(' '));
+      facets[i].style.fill = `color-mix(in srgb, var(--model-facet-light) ${Math.round(f.shade * 100)}%, var(--model-facet-base))`;
+    });
+    for (let i = shown.length; i < facets.length; i++) facets[i].setAttribute('points', '');
+  };
+  let spin = 0;
+  const spinStart = performance.now();
+  const turn = () => { drawBrain(STILL_ANGLE + ((performance.now() - spinStart) / TURN_MS) * Math.PI * 2); spin = requestAnimationFrame(turn); };
+  if (prefersReducedMotion()) drawBrain(STILL_ANGLE); else turn();
   const glass = svgEl('g', { class: 'loading__glass' });
   for (const points of GLASS) glass.append(svgEl('polyline', { points }));
   const outline = svgEl('polygon', { class: 'loading__progress', points: HEX, pathLength: '100' });
@@ -142,6 +157,7 @@ export function createLoadingScreen({ doc = document, onChoose2D, slowAfter = 12
     if (removed) return;
     removed = true;
     cancelAnimationFrame(raf);
+    cancelAnimationFrame(spin);
     clearTimeout(slowTimer);
     stopEarly();
     stopListening();

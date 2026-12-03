@@ -7,7 +7,7 @@
 }
 .loading__head { width: 168px; height: 168px; }
 .loading__svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.loading__brain polygon { fill: transparent; stroke: var(--model-facet-light); stroke-width: 0.6; transition: fill 450ms var(--ease-out), stroke 450ms var(--ease-out); }
+.loading__brain polygon { fill-opacity: 0; stroke: var(--model-facet-light); stroke-width: 0.25; stroke-opacity: 0.8; stroke-linejoin: round; transition: fill-opacity 450ms var(--ease-out), stroke-opacity 450ms var(--ease-out); }
 .loading__track { fill: #fff; fill-opacity: 0; stroke: var(--model-facet-base); stroke-width: 1.25; stroke-linejoin: round; transition: fill-opacity 450ms var(--ease-out); }
 .loading__glass { fill: none; stroke: var(--color-line-control); stroke-width: 0.8; opacity: 0.25; transition: opacity 450ms var(--ease-out); }
 .loading__progress {
@@ -15,10 +15,7 @@
   stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 150ms linear, opacity 400ms var(--ease-out);
 }
 /* Ready: the outline is closed, the brain switches on, the glass shows. */
-.loading.is-ready .loading__brain polygon { stroke: transparent; }
-.loading.is-ready .loading__brain .tone-1 { fill: var(--model-facet-light); }
-.loading.is-ready .loading__brain .tone-2 { fill: var(--model-facet-base); }
-.loading.is-ready .loading__brain .tone-3 { fill: color-mix(in srgb, var(--model-facet-base), var(--model-facet-light)); }
+.loading.is-ready .loading__brain polygon { fill-opacity: 1; stroke-opacity: 0; }
 .loading.is-ready .loading__track { fill-opacity: 0.06; }
 .loading.is-ready .loading__glass { opacity: 1; }
 
