@@ -31,12 +31,16 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
     const part = registry.parts.get(id);
     return part ? part.object.localToWorld(restCenters.get(id).clone()) : FALLBACK_CENTER.clone();
   };
+  // The idle turntable turns the whole model (DEC-053); a part's view is where it
+  // ends up once the figure faces front again, so undo that turn.
+  const UP = new THREE.Vector3(0, 1, 0);
+  const unspin = (p) => p.applyAxisAngle(UP, -registry.root.rotation.y);
   const selectedCenter = (id) => {
     const part = registry.parts.get(id);
     const exploded = poses.explodedPosition(id);
     const parentWorld = part.object.parent.matrixWorld;
     const local = restCenters.get(id).clone().applyQuaternion(part.rest.quaternion).multiply(part.rest.scale);
-    return exploded ? exploded.clone().add(local).applyMatrix4(parentWorld) : currentCenter(id);
+    return unspin(exploded ? exploded.clone().add(local).applyMatrix4(parentWorld) : currentCenter(id));
   };
   const centers = Object.fromEntries([...registry.parts.keys()].map((id) => [id, () => selectedCenter(id)]));
 
@@ -46,7 +50,7 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
       const arm = registry.parts.get('rightArm');
       const box = new THREE.Box3().setFromObject(arm.object);
       const offset = poses.explodedPosition('rightArm').sub(arm.object.position);
-      return new THREE.Vector3((box.min.x + box.max.x) / 2, box.min.y + 0.04, (box.min.z + box.max.z) / 2).add(offset);
+      return unspin(new THREE.Vector3((box.min.x + box.max.x) / 2, box.min.y + 0.04, (box.min.z + box.max.z) / 2)).add(offset);
     },
   });
 

@@ -109,3 +109,32 @@ describe('sound default (DEC-048)', () => {
     expect(createSound({ enabled: false }).enabled).toBe(false);
   });
 });
+
+describe('idle turntable (DEC-053)', async () => {
+  const { spinStep, SPIN_PERIOD_MS } = await import('../src/scene/idle.js');
+  const run = (state, mode, ms, dt = 16) => { for (let t = 0; t < ms; t += dt) state = spinStep(state, dt, mode); return state; };
+
+  it('eases into one slow turn per period', () => {
+    const s = run({ angle: 0, velocity: 0 }, 'spin', 4000);
+    expect(s.velocity).toBeCloseTo((2 * Math.PI) / SPIN_PERIOD_MS, 6);
+    expect(s.angle).toBeGreaterThan(0);
+    expect(s.angle).toBeLessThan(Math.PI); // a few seconds is only a small part of a turn
+  });
+
+  it('keeps the angle between -π and π while turning', () => {
+    const s = run({ angle: 0, velocity: 0 }, 'spin', SPIN_PERIOD_MS * 1.3);
+    expect(s.angle).toBeGreaterThan(-Math.PI);
+    expect(s.angle).toBeLessThanOrEqual(Math.PI);
+  });
+
+  it('holds still on input or hover', () => {
+    expect(spinStep({ angle: 1.2, velocity: 0.0001 }, 16, 'hold')).toEqual({ angle: 1.2, velocity: 0 });
+  });
+
+  it('turns back to the front the short way, within about half a second', () => {
+    const fromLeft = run({ angle: 2.5, velocity: 0 }, 'front', 100);
+    expect(fromLeft.angle).toBeLessThan(2.5); // 2.5 rad: back through 0, not on to 2π
+    expect(run({ angle: 2.5, velocity: 0 }, 'front', 700).angle).toBe(0);
+    expect(run({ angle: -3.0, velocity: 0 }, 'front', 100).angle).toBeGreaterThan(-3.0);
+  });
+});
