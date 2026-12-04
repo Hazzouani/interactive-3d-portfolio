@@ -139,7 +139,7 @@ export function createReveal(stage, registry, { onChange } = {}) {
         }
         stage.invalidate();
       })
-      .catch((error) => { failed = true; console.warn('[skeleton] not available, parts stay closed:', error.message); });
+      .catch((error) => { failed = true; console.warn('[skeleton] not available, parts stay closed:', error.message); onChange?.(); });
     return loading;
   };
 
@@ -154,6 +154,7 @@ export function createReveal(stage, registry, { onChange } = {}) {
       if (s.time === s.target) continue;
       if (!s.bones) { if (s.target === 0) { s.time = 0; apply(s); } continue; } // opens once the bones are here
       const wasOpen = s.time >= s.length;
+      const wasShut = s.time === 0;
       if (s.target > s.time) {
         if (s.wait > 0) { s.wait -= dt; moving = true; continue; }
         s.time = Math.min(s.target, s.time + dt);
@@ -161,7 +162,7 @@ export function createReveal(stage, registry, { onChange } = {}) {
         s.time = Math.max(s.target, s.time - dt * REVEAL.CLOSE_SPEED);
       }
       apply(s);
-      if ((s.time >= s.length) !== wasOpen) onChange?.();
+      if ((s.time >= s.length) !== wasOpen || (s.time === 0) !== wasShut) onChange?.();
       moving = true;
     }
     stage.invalidate();
@@ -191,6 +192,8 @@ export function createReveal(stage, registry, { onChange } = {}) {
     },
     /** Starts downloading the skeleton early, e.g. once the visitor is in. */
     preload: () => { if (sections.size && !failed) load(); },
+    /** Whether selecting this part opens it (the skeleton hasn't failed to load). */
+    opens: (id) => sections.has(id) && !failed,
     /** Any piece of this section away from its closed position. */
     isRevealed: (id) => (sections.get(id)?.time ?? 0) > 0,
     sections,

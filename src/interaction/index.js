@@ -21,8 +21,8 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
   let brainProgress = null;
   const hatch = createHatch(stage, registry, { onProgress: (p) => { brainProgress = p < 1 ? p : null; render(store.get()); } });
   // Skeleton reveal (F-05): the selected part's shell opens and its bones show, without
-  // labels (DEC-095). Re-render when a section finishes opening or starts closing, so the
-  // outline drops off the opened part and returns when it closes.
+  // labels (DEC-095). Re-render when a section is fully open or fully shut again, so the
+  // outline comes back once a part has closed.
   const reveal = createReveal(stage, registry, { onChange: () => render(store.get()) });
 
   // Where each part's center is now, and where it ends up when selected.
@@ -82,10 +82,13 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
   function render(state, prev, action) {
     poses.apply(state);
 
-    // Outline: what the pointer is on, plus what is selected.
+    // Outline: what the pointer is on, plus what is selected. A selected part that opens
+    // (F-05) gets none from the start: its outline follows the closed shape, so the opening
+    // pieces would show the blue outline's inside through their gaps.
     const outlined = new Set();
-    if (state.hovered) outlined.add(state.hovered);
-    if (state.mode === 'selected') outlined.add(state.selected);
+    const opening = state.mode === 'selected' && reveal.opens(state.selected) ? state.selected : null;
+    if (state.hovered && state.hovered !== opening) outlined.add(state.hovered);
+    if (state.mode === 'selected' && state.selected !== opening) outlined.add(state.selected);
     const meshes = [...outlined].flatMap(meshesOf);
     if (state.project) meshes.push(...objects.meshesOf(state.project));
     if (hoveredProject) meshes.push(...objects.meshesOf(hoveredProject));
