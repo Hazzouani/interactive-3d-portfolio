@@ -81,18 +81,39 @@ export function createCallouts(stage, doc = document) {
     return Math.min(width, panel.getBoundingClientRect().left);
   };
 
+  /** The left and right screen edge of a world box (a section's bones), to keep labels off it. */
+  const corner = new THREE.Vector3();
+  const screenSpan = (box) => {
+    let min = Infinity, max = -Infinity;
+    for (let i = 0; i < 8; i++) {
+      corner.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z);
+      const x = toScreen(corner).x;
+      min = Math.min(min, x); max = Math.max(max, x);
+    }
+    return { min, max };
+  };
+
   const layout = () => {
     const mid = toScreen(center);
     const limit = rightLimit();
     const placed = [];
+    const spans = new Map(); // one span per section and frame
     for (const item of items.values()) {
       const p = toScreen(item.data.anchor());
       const w = item.label.offsetWidth;
       const bone = item.data.variant === 'bone';
+      // Bone labels (F-05) start past the outer edge of their section's bones, so they
+      // never sit on top of the skeleton.
+      let span = null;
+      if (bone && item.data.clear) {
+        const b = item.data.clear();
+        if (b) { const k = `${b.min.x},${b.max.x}`; span = spans.get(k) ?? screenSpan(b); spans.set(k, span); }
+      }
       const shape = (side) => {
-        // Bone labels reach a little further out, clear of the opened halves (F-05).
         const knee = { x: p.x + side * (bone ? 44 : 36), y: p.y - (bone ? 20 : 36) };
-        const end = { x: knee.x + side * (bone ? 56 : 44), y: knee.y };
+        let endX = knee.x + side * (bone ? 56 : 44);
+        if (span) endX = side > 0 ? Math.max(endX, span.max + 16) : Math.min(endX, span.min - 16);
+        const end = { x: endX, y: knee.y };
         return { side, knee, end, x: side > 0 ? end.x + 8 : end.x - 8 - w };
       };
       let s = shape(item.data.side ?? (p.x >= mid.x ? 1 : -1));

@@ -107,3 +107,18 @@ describe('bone labels (F-05, DEC-087): the bone name and something about Hicham'
     setLocale('en');
   });
 });
+
+import { selectDirection } from '../src/interaction/poses.js';
+
+describe('selectDirection (F-05): an opened leg slides sideways, so its foot stays above the floor', () => {
+  it('levels a leg\'s down-and-out direction', () => {
+    const d = selectDirection('leftLeg', new THREE.Vector3(0.45, -1, 0).normalize());
+    expect(d.y).toBe(0);
+    expect(d.x).toBeCloseTo(1);
+    expect(d.length()).toBeCloseTo(1);
+  });
+  it('leaves the arms and torso as they were', () => {
+    const arm = new THREE.Vector3(1, 0.25, 0).normalize();
+    expect(selectDirection('leftArm', arm).equals(arm)).toBe(true);
+  });
+});

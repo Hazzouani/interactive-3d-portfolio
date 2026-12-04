@@ -100,10 +100,12 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
     }
     // Bone labels once the selected part has fully opened (F-05): the bone's name, then
     // something about Hicham (DEC-087); the first three on phones.
-    if (state.mode === 'selected' && reveal.isOpen(state.selected)) {
+    // (Not while a project is open or hovered: then the project's own callout leads.)
+    if (state.mode === 'selected' && reveal.isOpen(state.selected) && !state.project && !hoveredProject) {
       for (const label of getBoneLabels(state.selected, { phone: stage.size.width < 768 })) {
         const node = reveal.labelAnchor(state.selected, label.anchor);
-        if (node) list.push({ key: `bone:${label.anchor}`, anchor: () => node.getWorldPosition(new THREE.Vector3()), prefix: t(`bones.names.${label.name}`), name: t(`bones.texts.${state.selected}.${label.anchor}`), variant: 'bone' });
+        const section = state.selected;
+        if (node) list.push({ key: `bone:${label.anchor}`, anchor: () => node.getWorldPosition(new THREE.Vector3()), prefix: t(`bones.names.${label.name}`), name: t(`bones.texts.${section}.${label.anchor}`), variant: 'bone', clear: () => reveal.bonesBox(section) });
       }
     }
     if (state.selected === 'rightArm' && (state.project || hoveredProject)) {

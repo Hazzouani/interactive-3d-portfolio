@@ -11,8 +11,11 @@ import { param } from '../utils/params.js';
  *  before; closing runs the same timeline backwards, CLOSE_SPEED times faster. */
 export const REVEAL = Object.freeze({ DELAY_MS: 500, PIECE_MS: 500, STAGGER_MS: 70, CLOSE_SPEED: 1.4 });
 
-/** Sections that open (the prototype: the left arm first, F-05 Q5). */
-export const REVEAL_SECTIONS = Object.freeze(['leftArm']);
+/** Sections that open: all six (the left arm was the prototype, F-05 Q5). */
+export const REVEAL_SECTIONS = Object.freeze(['brain', 'torso', 'leftArm', 'rightArm', 'leftLeg', 'rightLeg']);
+/** The head doesn't slide out: its skull cap tilts back together with the head panels
+ *  (hatch.js), so it starts at once; the others wait for their part's slide-out. */
+const DELAY_MS = Object.freeze({ brain: 0 });
 
 /** How a shell piece opens, from its glTF extras (Blender axes, DEC-078):
  *  { kind: 'slide', offset } or { kind: 'hinge', pivot, axis, angle (radians) }, or null.
@@ -63,19 +66,26 @@ export const sectionLength = (maxOrder) => maxOrder * REVEAL.STAGGER_MS + REVEAL
  *  never picked, outlined, shadowed or part of the ghost. If skeleton.glb is
  *  missing, nothing opens and the part behaves as before (SK-R10). */
 export function createReveal(stage, registry, { onChange } = {}) {
+  const piecesUnder = (root) => {
+    const out = [];
+    root.traverse((o) => {
+      const motion = panelMotion(o.userData);
+      if (!motion || o === root) return;
+      out.push({ object: o, motion, order: o.userData.panel_order ?? 0, rest: { position: o.position.clone(), quaternion: o.quaternion.clone() } });
+    });
+    return out;
+  };
+  const lengthOf = (pieces) => (pieces.length ? sectionLength(Math.max(...pieces.map((p) => p.order))) : REVEAL.PIECE_MS);
+
   const sections = new Map();
   for (const id of REVEAL_SECTIONS) {
-    const part = registry.parts.get(id);
-    if (!part) continue;
-    const pieces = [];
-    part.object.traverse((o) => {
-      const motion = panelMotion(o.userData);
-      if (!motion || o === part.object) return;
-      pieces.push({ object: o, motion, order: o.userData.panel_order ?? 0, rest: { position: o.position.clone(), quaternion: o.quaternion.clone() } });
-    });
-    if (!pieces.length) continue;
-    const maxOrder = Math.max(...pieces.map((p) => p.order));
-    sections.set(id, { id, part, pieces, length: sectionLength(maxOrder), time: 0, target: 0, wait: 0, bones: null, labels: new Map() });
+    // The head's bones hang under the head shell (which moves with the head); the
+    // others under their part, so they slide out with it.
+    const holder = id === 'brain' ? registry.root.getObjectByName('headShell') : registry.parts.get(id)?.object;
+    if (!holder) continue;
+    const rest = new THREE.Matrix4().compose(holder.position, holder.quaternion, holder.scale); // the model is at rest now
+    const pieces = piecesUnder(holder);
+    sections.set(id, { id, holder, rest, pieces, length: lengthOf(pieces), time: 0, target: 0, wait: 0, bones: null, labels: new Map() });
   }
 
   let loading = null;
@@ -94,13 +104,12 @@ export function createReveal(stage, registry, { onChange } = {}) {
   /** Moves each section's bones under its part, using the part's rest pose: the
    *  skeleton can arrive while a part is slid out or the figure is turning. */
   const attach = (gltf) => {
-    const restMatrix = (part) => new THREE.Matrix4().compose(part.rest.position, part.rest.quaternion, part.rest.scale);
     gltf.scene.updateMatrixWorld(true);
     for (const section of sections.values()) {
       const bones = gltf.scene.getObjectByName(`bones_${section.id}`);
       if (!bones) continue;
       bones.removeFromParent();
-      bones.matrix.copy(restMatrix(section.part).invert().multiply(bones.matrixWorld));
+      bones.matrix.copy(section.rest.clone().invert().multiply(bones.matrixWorld));
       bones.matrix.decompose(bones.position, bones.quaternion, bones.scale);
       bones.traverse((o) => {
         o.userData.isBone = true;
@@ -108,8 +117,13 @@ export function createReveal(stage, registry, { onChange } = {}) {
         if (o.isMesh) { o.material = o.material?.name === 'bone_text' ? textMaterial : material; o.castShadow = false; o.receiveShadow = false; }
         if (o.userData.label) section.labels.set(o.userData.label, o);
       });
+      // Pieces inside the skeleton itself: the skull cap (DEC-074).
+      section.pieces.push(...piecesUnder(bones));
+      const wasOpening = section.target > 0;
+      section.length = lengthOf(section.pieces);
+      if (wasOpening) section.target = section.length;
       bones.visible = section.time > 0;
-      section.part.object.add(bones);
+      section.holder.add(bones);
       section.bones = bones;
     }
   };
@@ -156,6 +170,9 @@ export function createReveal(stage, registry, { onChange } = {}) {
     return true;
   };
 
+  const box = new THREE.Box3();
+  const boxOf = (object) => box.setFromObject(object, false);
+
   let current = null;
   return {
     /** Opens `id`'s section (null closes all). switching: another part was open, so its
@@ -168,7 +185,7 @@ export function createReveal(stage, registry, { onChange } = {}) {
         const open = s.id === next;
         const wasClosing = s.target === 0;
         s.target = open ? s.length : 0;
-        if (open && wasClosing) s.wait = reduced ? 0 : REVEAL.DELAY_MS + (switching ? SWITCH_OFFSET_MS : 0);
+        if (open && wasClosing) s.wait = reduced ? 0 : (DELAY_MS[s.id] ?? REVEAL.DELAY_MS) + (switching ? SWITCH_OFFSET_MS : 0);
         if (reduced) { s.time = s.bones ? s.target : 0; apply(s); }
       }
       current = next;
@@ -182,6 +199,11 @@ export function createReveal(stage, registry, { onChange } = {}) {
     isOpen: (id) => { const s = sections.get(id); return !!s?.bones && s.time >= s.length && s.target === s.length; },
     /** Any piece of this section away from its closed position. */
     isRevealed: (id) => (sections.get(id)?.time ?? 0) > 0,
+    /** The section's bones in world space (for keeping labels off them). */
+    bonesBox(id) {
+      const bones = sections.get(id)?.bones;
+      return bones ? boxOf(bones) : null;
+    },
     /** The label marker of a bone, for its callout. */
     labelAnchor: (id, anchor) => sections.get(id)?.labels.get(anchor) ?? null,
     sections,

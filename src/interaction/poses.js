@@ -6,6 +6,22 @@ import { prefersReducedMotion } from '../animation/tween.js';
  *  a switch reads as two movements instead of one jumble (Design System §7). */
 export const SWITCH_OFFSET_MS = 200;
 
+/** How far the arms step aside while the torso is open, so its halves can swing open (F-05). */
+export const TORSO_ROOM_ARMS = 0.09;
+
+/** The direction a part slides when it is selected (pure, unit-tested). A leg slides
+ *  straight sideways: down and out, its foot sank under the floor, and with it the
+ *  foot bones of the skeleton reveal (F-05). The explode view and the intro keep the
+ *  model's own down-and-out direction.
+ * @param {string} id
+ * @param {THREE.Vector3} dir
+ */
+export function selectDirection(id, dir) {
+  if (id !== 'leftLeg' && id !== 'rightLeg') return dir;
+  const level = new THREE.Vector3(dir.x, 0, dir.z);
+  return level.lengthSq() > 1e-9 ? level.normalize() : dir;
+}
+
 /** Moves the parts to where the current state wants them (Interaction System):
  *  hover lift, slide-out of the selected part, room around the torso, the
  *  full explode view. Every move is animated from wherever the part is now,
@@ -16,7 +32,7 @@ export function createPoses(stage, registry, { onEvent } = {}) {
   const entries = [];
   for (const [id, p] of registry.parts) {
     if (id === 'brain') continue;
-    entries.push({ id, object: p.object, rest: p.rest.position.clone(), dir: p.explodeDir, dist: p.explodeDist });
+    entries.push({ id, object: p.object, rest: p.rest.position.clone(), dir: p.explodeDir, selectDir: selectDirection(id, p.explodeDir), dist: p.explodeDist });
   }
   const brain = registry.parts.get('brain')?.object ?? null;
   const shell = registry.root.getObjectByName('headShell');
@@ -51,7 +67,8 @@ export function createPoses(stage, registry, { onEvent } = {}) {
     if (state.mode === 'exploded') return { amount: e.id === 'torso' ? 0 : e.dist, duration: 800, ease: EASE.inOut };
     if (state.mode === 'selected') {
       if (state.selected === e.id) return { amount: e.dist, duration: 800, ease: EASE.inOut };
-      if (state.selected === 'torso') return { amount: 0.03, duration: 800, ease: EASE.inOut }; // make room
+      // Make room; the arms a little more, for the torso's opening halves (DEC-081).
+      if (state.selected === 'torso') return { amount: e.id === 'leftArm' || e.id === 'rightArm' ? TORSO_ROOM_ARMS : 0.03, duration: 800, ease: EASE.inOut };
     }
     if (state.hovered === e.id) return { amount: Math.min(0.025, e.dist * 0.4), duration: 300, ease: EASE.out };
     // Back into the socket: a little quicker, with the lock settle (Design System §7, "Returning").
@@ -67,7 +84,8 @@ export function createPoses(stage, registry, { onEvent } = {}) {
         const { amount, duration, ease } = amountFor(e, state);
         const kind = amount === 0 ? 'return' : amount >= 0.05 ? 'slide' : 'move';
         const delay = switching && e.id === state.selected ? SWITCH_OFFSET_MS : 0;
-        moveTo(e.object, e.rest.clone().addScaledVector(e.dir, amount), { duration, ease, delay, kind });
+        const dir = state.mode === 'selected' && state.selected === e.id ? e.selectDir : e.dir;
+        moveTo(e.object, e.rest.clone().addScaledVector(dir, amount), { duration, ease, delay, kind });
       }
       const headUp = state.mode === 'exploded' ? 0.08 : state.mode === 'selected' && state.selected === 'torso' ? 0.03 : 0;
       for (const h of head) {
@@ -79,7 +97,7 @@ export function createPoses(stage, registry, { onEvent } = {}) {
     /** Where a part's origin (its joint) ends up when fully slid out. */
     explodedPosition(id) {
       const e = entries.find((x) => x.id === id);
-      return e ? e.rest.clone().addScaledVector(e.dir, e.dist) : null;
+      return e ? e.rest.clone().addScaledVector(e.selectDir, e.dist) : null;
     },
     isMoving: () => motions.size > 0,
   };

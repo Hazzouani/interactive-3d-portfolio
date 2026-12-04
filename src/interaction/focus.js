@@ -8,11 +8,11 @@ const deg = THREE.MathUtils.degToRad;
  *  their own side; the brain from close up and slightly above. */
 export const PART_VIEWS = Object.freeze({
   brain: { azimuth: 0, elevation: 12, distance: 1.2 }, // a little closer, so the open brain reads well (DEC-058)
-  torso: { azimuth: 0, elevation: 4, distance: 3.4 },
+  torso: { azimuth: 0, elevation: 4, distance: 2.5 }, // closer for the opened torso (F-05; was 3.4)
   leftArm: { azimuth: 26, elevation: 4, distance: 2.3 }, // closer, so the opened arm's bones read (F-05; was 3.4)
-  rightArm: { azimuth: -26, elevation: 4, distance: 3.9 },
-  leftLeg: { azimuth: 18, elevation: -2, distance: 3.4 },
-  rightLeg: { azimuth: -18, elevation: -2, distance: 3.4 },
+  rightArm: { azimuth: -26, elevation: 4, distance: 3.2 }, // closer, still room for the project objects (F-05; was 3.9)
+  leftLeg: { azimuth: 18, elevation: -2, distance: 2.6 }, // closer for the opened leg (F-05; was 3.4)
+  rightLeg: { azimuth: -18, elevation: -2, distance: 2.6 }, // closer for the opened leg (F-05; was 3.4)
 });
 
 const viewAround = (target, { azimuth, elevation, distance }) => ({
