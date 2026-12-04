@@ -86,7 +86,7 @@ async function start() {
   if (registry.missing.length) console.warn('[model] missing parts:', registry.missing.join(', '));
   applyMaterials(registry, { tokens: stage.tokens, quality });
   stage.scene.add(model);
-  addContactShadow(stage, model, quality);
+  const shadow = addContactShadow(stage, model, quality);
   const camera = createControls(stage);
   if (registry.temporary) showTemporaryBadge();
 
@@ -151,15 +151,18 @@ async function start() {
     });
   }
 
-  // Drop to the low quality level if the device turns out to be slow (DEC-015).
-  if (quality.name === 'high') {
-    watchPerformance(stage, (median) => {
-      console.info(`[quality] median GPU frame ${median.toFixed(1)} ms — switching to low`);
-      stage.setPixelRatio(Math.min(window.devicePixelRatio, QUALITY.low.maxPixelRatio));
-    });
-  }
+  // Drop to the low quality level if the device turns out to be slow (DEC-015):
+  // the low pixel ratio and the blob shadow instead of the shadow map (T11.4).
+  // Antialiasing can't change after start; it costs little at the lower pixel ratio.
+  const toLowQuality = (median) => {
+    console.info(`[quality] median GPU frame ${median.toFixed(1)} ms — switching to low`);
+    stage.setPixelRatio(Math.min(window.devicePixelRatio, QUALITY.low.maxPixelRatio));
+    shadow.toBlob();
+    stage.invalidate();
+  };
+  if (quality.name === 'high') watchPerformance(stage, toLowQuality);
 
-  if (import.meta.env.DEV) window.__app = { stage, registry, camera, quality, reason, store, interaction, outline, panel, sound, model };
+  if (import.meta.env.DEV) window.__app = { stage, registry, camera, quality, reason, store, interaction, outline, panel, sound, model, toLowQuality };
 }
 
 start();
