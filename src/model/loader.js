@@ -1,4 +1,5 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const base = import.meta.env.BASE_URL;
 export const MODEL_URLS = Object.freeze({
@@ -7,7 +8,9 @@ export const MODEL_URLS = Object.freeze({
   projectObjects: `${base}models/project-objects.glb`,
 });
 
-const loader = new GLTFLoader();
+// The models are Meshopt-compressed (`npm run compress`, DEC-065); three.js's
+// own decoder unpacks them. Uncompressed files still load as before.
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
 /** Loads a GLB. onProgress receives 0–1 (the server sends Content-Length for
  *  static files, so progress is real, REQ-054). Rejects with a readable error. */
