@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /** Outline for hovered and selected parts (Design System §5: `--model-outline`,
  *  2–3 px). Technique: an "inverted hull" — a copy of the mesh drawn from the
@@ -55,6 +55,46 @@ export function createOutline(stage, { widthPx = 2.5 } = {}) {
     return hull;
   };
 
+  // A part made of opening pieces (F-05) gets one hull built from all its closed
+  // pieces together, so its outline has no edges along the cuts (a hull per piece
+  // showed a thin blue line there). Built while the part is closed; an opened part
+  // has no outline (interaction/index.js), so the pieces never move away from it.
+  const partHulls = new WeakMap();
+  const pieceParent = (mesh) => {
+    let piece = false;
+    for (let o = mesh.parent; o; o = o.parent) {
+      if (o.userData?.panel_order !== undefined) piece = true;
+      else if (piece && o.userData?.explode_dist !== undefined) return o;
+    }
+    return null;
+  };
+  const partHullOf = (part) => {
+    let hull = partHulls.get(part);
+    if (!hull) {
+      part.updateWorldMatrix(true, true);
+      const toPart = part.matrixWorld.clone().invert();
+      const pieces = [];
+      part.traverse((o) => {
+        if (!o.isMesh || o.userData.isOutline || o.userData.innerWall || o.userData.isBone || pieceParent(o) !== part) return;
+        const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+        for (const name of Object.keys(g.attributes)) if (name !== 'position') g.deleteAttribute(name);
+        pieces.push(g.applyMatrix4(toPart.clone().multiply(o.matrixWorld)));
+      });
+      const merged = mergeVertices(mergeGeometries(pieces), 1e-4);
+      merged.computeVertexNormals();
+      hull = new THREE.Mesh(merged, material);
+      hull.name = `${part.name}_outline`;
+      hull.userData.isOutline = true;
+      hull.raycast = () => {};
+      hull.visible = false;
+      hull.renderOrder = -1;
+      part.add(hull);
+      partHulls.set(part, hull);
+    }
+    return hull;
+  };
+  const hullFor = (mesh) => { const part = pieceParent(mesh); return part ? partHullOf(part) : hullOf(mesh); };
+
   let current = [];
   stage.onResize((w, h) => {
     material.uniforms.resolution.value.set(w * stage.renderer.getPixelRatio(), h * stage.renderer.getPixelRatio());
@@ -63,14 +103,14 @@ export function createOutline(stage, { widthPx = 2.5 } = {}) {
 
   return {
     set(meshes) {
-      for (const m of current) hulls.get(m) && (hulls.get(m).visible = false);
+      for (const h of current) h.visible = false;
       // A hull is a child of its mesh, so callers that collect "every mesh under
       // the part" also pass the hulls. Outlining those created a hull of the hull
       // on every hover and selection: more memory and draw calls each time (BUG-007).
       // The inner walls of an opening part (F-05) are left out too: each piece's hull
       // bent around its own cut and showed as a blue line over the next piece.
-      current = meshes.filter((m) => !m.userData.isOutline && !m.userData.innerWall && !m.userData.isBone);
-      for (const m of current) hullOf(m).visible = true;
+      current = [...new Set(meshes.filter((m) => !m.userData.isOutline && !m.userData.innerWall && !m.userData.isBone).map(hullFor))];
+      for (const h of current) h.visible = true;
       stage.invalidate();
     },
     material,

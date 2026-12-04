@@ -102,7 +102,8 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
     // something about Hicham (DEC-087); the first three on phones.
     // (Not while a project is open or hovered: then the project's own callout leads.)
     if (state.mode === 'selected' && reveal.isOpen(state.selected) && !state.project && !hoveredProject) {
-      for (const label of getBoneLabels(state.selected, { phone: stage.size.width < 768 })) {
+      // The short list on phones, held either way (narrow, or short like a phone on its side).
+      for (const label of getBoneLabels(state.selected, { phone: stage.size.width < 768 || stage.size.height < 500 })) {
         const node = reveal.labelAnchor(state.selected, label.anchor);
         const section = state.selected;
         if (node) list.push({ key: `bone:${label.anchor}`, anchor: () => node.getWorldPosition(new THREE.Vector3()), prefix: t(`bones.names.${label.name}`), name: t(`bones.texts.${section}.${label.anchor}`), variant: 'bone', clear: () => reveal.bonesBox(section) });

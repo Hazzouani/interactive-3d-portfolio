@@ -37,8 +37,12 @@ describe('camera focus', () => {
     const peek = computeView({ mode: 'selected', selected: 'leftArm' }, centers, 390, 844, { cover: 240 });
     // The free space runs from the header (104 px) to the bar's top (844 - 240); its middle is 354 px, 68 px above the screen's.
     expect(peek.offsetPy).toBe(68);
-    // Less space, so the camera moves back to keep the part whole.
-    expect(peek.position.distanceTo(peek.target)).toBeGreaterThan(free.position.distanceTo(free.target));
+    // Never closer than without a cover; and with today's card (60% of the screen,
+    // DEC-046) there's too little space, so the camera moves back to keep the part whole.
+    // (Since F-05 the distance comes from the part's size: a 240 px bar leaves enough room.)
+    expect(peek.position.distanceTo(peek.target)).toBeGreaterThanOrEqual(free.position.distanceTo(free.target));
+    const card = computeView({ mode: 'selected', selected: 'leftArm' }, centers, 390, 844, { cover: 0.6 * 844 });
+    expect(card.position.distanceTo(card.target)).toBeGreaterThan(free.position.distanceTo(free.target));
     // Desktop ignores the cover: its panel sits beside the figure.
     expect(computeView({ mode: 'selected', selected: 'leftArm' }, centers, 1440, 900, { cover: 240 }).offsetPy).toBe(0);
   });
@@ -97,5 +101,20 @@ describe('responsive framing keeps the arms on screen', () => {
       const visibleWidth = 2 * d * Math.tan(THREE.MathUtils.degToRad(fovFor(w / h)) / 2) * (w / h);
       expect(FIGURE.width / visibleWidth).toBeLessThanOrEqual(0.9 + 1e-9);
     }
+  });
+});
+
+describe('phone framing of an opened part (F-05)', () => {
+  it('fills the free band above the card with the opened part, closer than the old ×3 rule', async () => {
+    const { PART_SIZE } = await import('../src/interaction/focus.js');
+    const { fovFor, overviewBand } = await import('../src/scene/camera.js');
+    const centers = { leftArm: () => new THREE.Vector3(0.4, 1.2, 0) };
+    const [w, h, cover] = [375, 812, 0.6 * 812];
+    const v = computeView({ mode: 'selected', selected: 'leftArm' }, centers, w, h, { cover });
+    const d = v.position.distanceTo(v.target);
+    const free = h - overviewBand(w).top - cover;
+    const shownPx = (PART_SIZE.leftArm[0] / (2 * d * Math.tan(THREE.MathUtils.degToRad(fovFor(w / h)) / 2))) * h;
+    expect(shownPx / free).toBeCloseTo(0.85, 1);
+    expect(d).toBeLessThan(PART_VIEWS.leftArm.distance * 3);
   });
 });

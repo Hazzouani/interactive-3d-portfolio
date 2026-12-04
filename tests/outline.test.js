@@ -42,3 +42,29 @@ describe('outline (BUG-007)', () => {
     expect(wall.children.some((c) => c.userData.isOutline)).toBe(false);
   });
 });
+
+describe('outline of a part made of opening pieces (F-05)', () => {
+  // Two halves of one closed box, side by side: their seam must not get an outline of its own.
+  const half = (x) => {
+    const piece = new THREE.Group();
+    piece.userData.panel_order = 0;
+    const skin = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1, 1).translate(x, 0, 0), new THREE.MeshBasicMaterial());
+    piece.add(skin);
+    return { piece, skin };
+  };
+  it('gives all pieces of a part one shared hull, so no line runs along a cut', () => {
+    const part = new THREE.Group();
+    part.userData.explode_dist = 0.18;
+    const a = half(-0.25), b = half(0.25);
+    part.add(a.piece, b.piece);
+    part.updateMatrixWorld(true);
+    const outline = createOutline(stage);
+    outline.set([a.skin, b.skin]);
+    const hulls = []; part.traverse((o) => o.userData.isOutline && hulls.push(o));
+    expect(hulls.length).toBe(1);
+    expect(hulls[0].parent).toBe(part);
+    expect(hulls[0].visible).toBe(true);
+    outline.set([]);
+    expect(hulls[0].visible).toBe(false);
+  });
+});
