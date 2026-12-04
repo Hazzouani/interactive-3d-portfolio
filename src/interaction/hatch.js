@@ -5,7 +5,9 @@ import { EASE } from '../animation/easing.js';
 
 // How far each head panel slides away from the brain (DEC-058): left goes left,
 // right goes right, back goes back (three.js axes: the face looks toward +z).
-export const SLIDE = Object.freeze({ headShell_L: [-0.08, 0, 0], headShell_R: [0.08, 0, 0], headShell_back: [0, 0, -0.08] });
+// The back panel goes further (14 cm instead of 8, DEC-089): at 8 cm it cut through
+// the skull cap that tilts back when the head opens (F-05).
+export const SLIDE = Object.freeze({ headShell_L: [-0.08, 0, 0], headShell_R: [0.08, 0, 0], headShell_back: [0, 0, -0.14] });
 /** How see-through the head panels get while the brain is open (the body stays solid). */
 export const FADE = 0.62;
 /** A faint glow on the brain's own colors while it's open: "highlighted just a tiny bit". */
