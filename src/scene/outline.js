@@ -69,7 +69,7 @@ export function createOutline(stage, { widthPx = 2.5 } = {}) {
       // on every hover and selection: more memory and draw calls each time (BUG-007).
       // The inner walls of an opening part (F-05) are left out too: each piece's hull
       // bent around its own cut and showed as a blue line over the next piece.
-      current = meshes.filter((m) => !m.userData.isOutline && !m.userData.innerWall);
+      current = meshes.filter((m) => !m.userData.isOutline && !m.userData.innerWall && !m.userData.isBone);
       for (const m of current) hullOf(m).visible = true;
       stage.invalidate();
     },

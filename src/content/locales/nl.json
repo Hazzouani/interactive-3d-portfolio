@@ -29,6 +29,27 @@
     "panelNav": "Meer onderdelen",
     "newTab": "(opent in een nieuw tabblad)"
   },
+  "bones": {
+    "skull": "Schedel",
+    "mandible": "Onderkaak",
+    "spine": "Wervelkolom",
+    "ribCage": "Ribbenkast",
+    "sternum": "Borstbeen",
+    "pelvis": "Bekken",
+    "humerus": "Opperarmbeen",
+    "radius": "Spaakbeen",
+    "ulna": "Ellepijp",
+    "carpals": "Handwortelbeentjes",
+    "metacarpals": "Middenhandsbeentjes",
+    "fingerPhalanges": "Vingerkootjes",
+    "femur": "Dijbeen",
+    "patella": "Knieschijf",
+    "tibia": "Scheenbeen",
+    "fibula": "Kuitbeen",
+    "tarsals": "Voetwortelbeentjes",
+    "metatarsals": "Middenvoetsbeentjes",
+    "toePhalanges": "Teenkootjes"
+  },
   "credits": {
     "brain": "3D-model van het brein:",
     "skeleton": "3D-model van het skelet:",

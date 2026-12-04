@@ -1,0 +1,47 @@
+{
+  "_about": "Skeleton reveal (F-05): which bone labels each section shows, in order. anchor = the label marker in skeleton.glb (label_<section>_<anchor>); text = the key under bones.* in the locale files; phone = also shown on phones (< 768 px).",
+  "brain": [
+    { "anchor": "skull", "text": "skull", "phone": true },
+    { "anchor": "mandible", "text": "mandible", "phone": true }
+  ],
+  "torso": [
+    { "anchor": "spine", "text": "spine", "phone": true },
+    { "anchor": "ribCage", "text": "ribCage", "phone": true },
+    { "anchor": "sternum", "text": "sternum", "phone": false },
+    { "anchor": "pelvis", "text": "pelvis", "phone": true }
+  ],
+  "leftArm": [
+    { "anchor": "humerus", "text": "humerus", "phone": true },
+    { "anchor": "radius", "text": "radius", "phone": true },
+    { "anchor": "ulna", "text": "ulna", "phone": true },
+    { "anchor": "carpals", "text": "carpals", "phone": false },
+    { "anchor": "metacarpals", "text": "metacarpals", "phone": false },
+    { "anchor": "phalanges", "text": "fingerPhalanges", "phone": false }
+  ],
+  "rightArm": [
+    { "anchor": "humerus", "text": "humerus", "phone": true },
+    { "anchor": "radius", "text": "radius", "phone": true },
+    { "anchor": "ulna", "text": "ulna", "phone": true },
+    { "anchor": "carpals", "text": "carpals", "phone": false },
+    { "anchor": "metacarpals", "text": "metacarpals", "phone": false },
+    { "anchor": "phalanges", "text": "fingerPhalanges", "phone": false }
+  ],
+  "leftLeg": [
+    { "anchor": "femur", "text": "femur", "phone": true },
+    { "anchor": "patella", "text": "patella", "phone": true },
+    { "anchor": "tibia", "text": "tibia", "phone": true },
+    { "anchor": "fibula", "text": "fibula", "phone": false },
+    { "anchor": "tarsals", "text": "tarsals", "phone": false },
+    { "anchor": "metatarsals", "text": "metatarsals", "phone": false },
+    { "anchor": "phalanges", "text": "toePhalanges", "phone": false }
+  ],
+  "rightLeg": [
+    { "anchor": "femur", "text": "femur", "phone": true },
+    { "anchor": "patella", "text": "patella", "phone": true },
+    { "anchor": "tibia", "text": "tibia", "phone": true },
+    { "anchor": "fibula", "text": "fibula", "phone": false },
+    { "anchor": "tarsals", "text": "tarsals", "phone": false },
+    { "anchor": "metatarsals", "text": "metatarsals", "phone": false },
+    { "anchor": "phalanges", "text": "toePhalanges", "phone": false }
+  ]
+}

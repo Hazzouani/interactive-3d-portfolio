@@ -9,7 +9,7 @@ export function readTokens(el = document.documentElement) {
   return {
     bg: get('--color-bg'), floor: get('--color-floor'), facet: get('--model-facet-base'),
     skin: get('--model-skin'), shirt: get('--model-shirt'), pants: get('--model-pants'),
-    serialText: get('--model-serial-text'),
+    serialText: get('--model-serial-text'), bone: get('--model-bone'),
     glassEdge: get('--model-glass-edge'), outline: get('--model-outline'),
     accent: get('--color-accent'), lineControl: get('--color-line-control'),
   };

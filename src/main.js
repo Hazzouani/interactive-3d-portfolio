@@ -115,6 +115,8 @@ async function start() {
     createHints(store);
     createIdleMotion(stage, model, store, { zoomedIn: camera.zoomedIn });
     createCursorLight(stage);
+    // The skeleton (F-05) downloads once the visitor is in, never in the first load.
+    setTimeout(() => interaction.reveal.preload(), 1500);
   };
   if (deepLink) {
     // A deep link goes straight to its state: no start screen, no intro.

@@ -6,6 +6,7 @@ export const MODEL_URLS = Object.freeze({
   body: `${base}models/body.glb`,
   brainDetail: `${base}models/brain-detail.glb`,
   projectObjects: `${base}models/project-objects.glb`,
+  skeleton: `${base}models/skeleton.glb`, // F-05: loaded after the visitor is in
 });
 
 /** File sizes of public/models/*.glb in bytes, measured at build time

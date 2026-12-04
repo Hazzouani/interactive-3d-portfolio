@@ -4,6 +4,7 @@ import site from './data/site.json';
 import parts from './data/parts.json';
 import skills from './data/skills.json';
 import projects from './data/projects.json';
+import bones from './data/bones.json';
 import en from './locales/en.json';
 import nl from './locales/nl.json';
 
@@ -87,6 +88,14 @@ export const getPart = (id) => parts.find((p) => p.id === id);
 export const getSkills = (partId) => skills.filter((s) => !partId || s.part === partId);
 /** A skill's display name: the locale's version if it has one ("ERD design" → "ERD-ontwerp"), else the name in the data. */
 export const skillName = (skill) => maybe(`skills.names.${skill.id}`) ?? skill.name;
+/** The bone labels a section shows when it opens (F-05), in order: { anchor, text, phone }.
+ *  anchor names the label marker in skeleton.glb; text is the key under bones.* in the
+ *  locale files. On phones only the ones marked `phone` (F-05 Q3).
+ * @param {string} partId
+ * @param {{ phone?: boolean }} [options]
+ */
+export const getBoneLabels = (partId, { phone = false } = {}) => (bones[partId] ?? []).filter((b) => !phone || b.phone);
+
 /** Visible projects only, in display order (REQ-020a: hidden ones never reach the UI). */
 export const getProjects = () => projects.filter((p) => p.visible).sort((a, b) => a.order - b.order);
 export const getProject = (id) => getProjects().find((p) => p.id === id);
@@ -142,7 +151,7 @@ export function getProjectFields(id) {
 export const getProjectImages = (id) => (getProject(id)?.images ?? []).map((img) => ({ src: img.src, alt: maybe(img.alt) ?? '' }));
 
 /** Integrity check used by the tests: every reference points at something real. */
-export function validateContent(data = { site, parts, skills, projects, locales }) {
+export function validateContent(data = { site, parts, skills, projects, locales, bones }) {
   const errors = [];
   const partIds = new Set(data.parts.map((p) => p.id));
   const projectIds = new Set(data.projects.map((p) => p.id));
@@ -167,7 +176,12 @@ export function validateContent(data = { site, parts, skills, projects, locales 
     for (const l of LEVELS) if (!dict.levels?.[l]?.name) errors.push(`${code}: missing name for level ${l}`);
     for (const s of data.skills) if (!dict.skills?.descriptions?.[s.id]) errors.push(`${code}: missing description for skill ${s.id}`);
     for (const p of data.projects) if (!dict.projects?.[p.id]?.line) errors.push(`${code}: missing line for project ${p.id}`);
+    for (const [part, labels] of Object.entries(data.bones ?? {})) {
+      if (part.startsWith('_')) continue;
+      for (const b of labels) if (!dict.bones?.[b.text]) errors.push(`${code}: missing bone name ${b.text} (${part})`);
+    }
   }
+  for (const part of Object.keys(data.bones ?? {})) if (!part.startsWith('_') && !partIds.has(part)) errors.push(`bones: unknown part ${part}`);
   const base = data.locales[(data.site ?? site).defaultLocale];
   for (const [code, dict] of Object.entries(data.locales)) {
     if (!base || dict === base) continue;

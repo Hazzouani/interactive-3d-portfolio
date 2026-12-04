@@ -1,6 +1,21 @@
 import * as THREE from 'three';
 import { prefersReducedMotion } from '../animation/tween.js';
 
+/** Pushes label heights apart to at least `gap` pixels, keeping their order
+ *  (pure, unit-tested). ys must be sorted from top to bottom.
+ * @param {number[]} ys
+ * @param {number} gap
+ * @returns {number[]}
+ */
+export function spreadLabels(ys, gap) {
+  const out = [];
+  for (const y of ys) out.push(out.length ? Math.max(y, out[out.length - 1] + gap) : y);
+  return out;
+}
+
+/** Bone labels (F-05) sit at least this far apart vertically. */
+const BONE_GAP = 24;
+
 /** Callouts: a dot on the part, a thin line (diagonal, then horizontal) and a
  *  label "03 — Left arm" (Design System §6). HTML over the canvas, positioned
  *  every frame from 3D anchor points. Also draws the assembly readout. */
@@ -44,7 +59,9 @@ export function createCallouts(stage, doc = document) {
   };
 
   const fill = (item) => {
-    const { number, name, chip, onChip } = item.data;
+    const { number, name, chip, onChip, variant } = item.data;
+    item.label.classList.toggle('callout--bone', variant === 'bone');
+    item.line.classList.toggle('callouts__line--bone', variant === 'bone');
     item.label.replaceChildren();
     if (number) { const n = doc.createElement('span'); n.className = 'callout__number'; n.textContent = `${number} —`; item.label.append(n); }
     const t = doc.createElement('span'); t.className = 'callout__name'; t.textContent = name; item.label.append(t);
@@ -66,24 +83,36 @@ export function createCallouts(stage, doc = document) {
   const layout = () => {
     const mid = toScreen(center);
     const limit = rightLimit();
+    const placed = [];
     for (const item of items.values()) {
       const p = toScreen(item.data.anchor());
-      const show = p.visible;
       const w = item.label.offsetWidth;
+      const bone = item.data.variant === 'bone';
       const shape = (side) => {
-        const knee = { x: p.x + side * 36, y: p.y - 36 };
-        const end = { x: knee.x + side * 44, y: knee.y };
+        // Bone labels reach a little further out, clear of the opened halves (F-05).
+        const knee = { x: p.x + side * (bone ? 44 : 36), y: p.y - (bone ? 20 : 36) };
+        const end = { x: knee.x + side * (bone ? 56 : 44), y: knee.y };
         return { side, knee, end, x: side > 0 ? end.x + 8 : end.x - 8 - w };
       };
       let s = shape(item.data.side ?? (p.x >= mid.x ? 1 : -1));
       // A label that would run under the panel goes to the other side (T09.3).
       if (s.side > 0 && s.x + w > limit - 8) s = shape(-1);
+      placed.push({ item, p, w, s, bone });
+    }
+    // Where bone labels show (F-05), every label on that side is spread with them, the
+    // part's own callout included, so none overlap. Other views are left as they were.
+    for (const side of [-1, 1]) {
+      if (!placed.some((q) => q.bone && q.s.side === side)) continue;
+      const group = placed.filter((q) => q.s.side === side).sort((a, b) => a.s.end.y - b.s.end.y);
+      spreadLabels(group.map((q) => q.s.end.y), BONE_GAP).forEach((y, i) => { group[i].s.knee.y = y; group[i].s.end.y = y; });
+    }
+    for (const { item, p, w, s } of placed) {
       const { knee, end } = s;
       item.line.setAttribute('points', `${p.x},${p.y} ${knee.x},${knee.y} ${end.x},${end.y}`);
       item.dot.setAttribute('cx', p.x); item.dot.setAttribute('cy', p.y);
       const x = Math.max(8, Math.min(limit - w - 8, s.x));
       item.label.style.transform = `translate(${Math.round(x)}px, ${Math.round(end.y - 10)}px)`;
-      for (const el of [item.line, item.dot, item.label]) el.style.visibility = show ? '' : 'hidden';
+      for (const el of [item.line, item.dot, item.label]) el.style.visibility = p.visible ? '' : 'hidden';
     }
     // Hide the readout whenever there is nothing to measure, including when the
     // readout source itself was cleared (BUG-005).
@@ -102,7 +131,7 @@ export function createCallouts(stage, doc = document) {
   stage.onFrame(layout);
 
   return {
-    /** list: [{ key, anchor: () => Vector3, number, name, chip?, onChip?, side? }] */
+    /** list: [{ key, anchor: () => Vector3, number, name, chip?, onChip?, side?, variant? }] (variant 'bone': F-05) */
     set(list) {
       const keep = new Set(list.map((d) => d.key));
       for (const [key, item] of items) {

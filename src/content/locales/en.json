@@ -29,6 +29,27 @@
     "panelNav": "More sections",
     "newTab": "(opens in a new tab)"
   },
+  "bones": {
+    "skull": "Skull",
+    "mandible": "Mandible",
+    "spine": "Spine",
+    "ribCage": "Rib cage",
+    "sternum": "Sternum",
+    "pelvis": "Pelvis",
+    "humerus": "Humerus",
+    "radius": "Radius",
+    "ulna": "Ulna",
+    "carpals": "Carpals",
+    "metacarpals": "Metacarpals",
+    "fingerPhalanges": "Phalanges",
+    "femur": "Femur",
+    "patella": "Patella",
+    "tibia": "Tibia",
+    "fibula": "Fibula",
+    "tarsals": "Tarsals",
+    "metatarsals": "Metatarsals",
+    "toePhalanges": "Phalanges"
+  },
   "credits": {
     "brain": "3D brain model:",
     "skeleton": "3D skeleton model:",

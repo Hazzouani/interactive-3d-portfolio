@@ -9,7 +9,7 @@ const deg = THREE.MathUtils.degToRad;
 export const PART_VIEWS = Object.freeze({
   brain: { azimuth: 0, elevation: 12, distance: 1.2 }, // a little closer, so the open brain reads well (DEC-058)
   torso: { azimuth: 0, elevation: 4, distance: 3.4 },
-  leftArm: { azimuth: 26, elevation: 4, distance: 3.4 },
+  leftArm: { azimuth: 26, elevation: 4, distance: 2.3 }, // closer, so the opened arm's bones read (F-05; was 3.4)
   rightArm: { azimuth: -26, elevation: 4, distance: 3.9 },
   leftLeg: { azimuth: 18, elevation: -2, distance: 3.4 },
   rightLeg: { azimuth: -18, elevation: -2, distance: 3.4 },

@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { PART_IDS } from '../model/parts.js';
-import { fill, getPart, getProject, t, onLocaleChange } from '../content/index.js';
+import { fill, getBoneLabels, getPart, getProject, t, onLocaleChange } from '../content/index.js';
 import { createPoses } from './poses.js';
 import { createAssembly } from './assembly.js';
 import { createCallouts } from './callouts.js';
 import { computeView } from './focus.js';
 import { createHatch } from './hatch.js';
 import { createProjectObjects } from './objects.js';
+import { createReveal } from './reveal.js';
 import { createPicker } from './picker.js';
 import { createAnnouncer } from '../ui/announcer.js';
 
@@ -19,6 +20,8 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
   const announce = createAnnouncer(doc);
   let brainProgress = null;
   const hatch = createHatch(stage, registry, { onProgress: (p) => { brainProgress = p < 1 ? p : null; render(store.get()); } });
+  // Skeleton reveal (F-05): re-render when a section finishes opening, for its bone labels.
+  const reveal = createReveal(stage, registry, { onChange: () => render(store.get()) });
 
   // Where each part's center is now, and where it ends up when selected.
   const restCenters = new Map();
@@ -60,6 +63,8 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
     // The open brain is highlighted by its own soft glow instead (DEC-058): an outline
     // shaped from the simple brain would show through the detailed one as blue streaks.
     if (id === 'brain' && hatch.isOpen) return out;
+    // An opened part has no outline either (F-05): the pieces and bones speak for themselves.
+    if (reveal.isRevealed(id)) return out;
     add(registry.parts.get(id)?.object);
     if (id === 'brain') registry.shell.forEach(add);
     return out;
@@ -93,6 +98,13 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
         list.push(calloutFor(state.hovered));
       }
     }
+    // Bone names once the selected part has fully opened (F-05); fewer on phones.
+    if (state.mode === 'selected' && reveal.isOpen(state.selected)) {
+      for (const label of getBoneLabels(state.selected, { phone: stage.size.width < 768 })) {
+        const node = reveal.labelAnchor(state.selected, label.anchor);
+        if (node) list.push({ key: `bone:${label.text}`, anchor: () => node.getWorldPosition(new THREE.Vector3()), name: t(`bones.${label.text}`), variant: 'bone' });
+      }
+    }
     if (state.selected === 'rightArm' && (state.project || hoveredProject)) {
       const id = hoveredProject ?? state.project;
       list.push({ key: `project:${id}`, anchor: () => objects.anchorOf(id) ?? currentCenter('rightArm'), name: getProject(id)?.name ?? id, side: -1 });
@@ -104,6 +116,8 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
     callouts.setReadout(state.mode === 'selected' ? assembly.readout : null);
 
     hatch.set(state.mode === 'selected' && state.selected === 'brain');
+    const switching = !!prev && prev.mode === 'selected' && state.mode === 'selected' && prev.selected !== state.selected;
+    reveal.set(state.mode === 'selected' ? state.selected : null, { switching });
     if (state.mode === 'selected' && state.selected === 'rightArm') objects.show(state.project, hoveredProject);
     else objects.hide();
 
@@ -163,5 +177,5 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
   onLocaleChange(() => render(store.get())); // callout labels in the new language (DEC-071)
   stage.onResize(() => { lastFocusKey = ''; render(store.get()); });
   render(store.get());
-  return { poses, hatch, objects, render, setCover };
+  return { poses, hatch, objects, reveal, render, setCover };
 }
