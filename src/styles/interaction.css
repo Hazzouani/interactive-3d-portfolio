@@ -17,11 +17,6 @@
 .callout.is-in { opacity: 1; }
 .callout[hidden] { display: none; }
 .callout__number { font: 400 13px/18px var(--font-mono); color: var(--color-text-3); }
-/* Bone names (F-05): smaller and in mono, so the part's own callout stays the main one. */
-/* Bone labels (F-05, DEC-087): the bone's name in grey mono, then a short text about Hicham. */
-.callout--bone { font: 500 12px/16px var(--font-sans); color: var(--color-text); padding: 1px 5px; gap: 5px; }
-.callout__prefix { font: 400 11px/16px var(--font-mono); color: var(--color-text-3); }
-.callouts__line--bone { stroke-opacity: 0.7; }
 .callout--readout { font: 400 13px/18px var(--font-mono); color: var(--color-accent); transition: none; padding: 0 4px; }
 .callout__chip {
   pointer-events: auto; margin-left: 4px; font: 500 13px/18px var(--font-sans); color: var(--color-on-accent);

@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { panelMotion, placePanel, pieceProgress, sectionLength, REVEAL } from '../src/interaction/reveal.js';
-import { spreadLabels } from '../src/interaction/callouts.js';
-import { getBoneLabels, getParts, t, setLocale, validateContent } from '../src/content/index.js';
 
 const close = (a, b) => a.toArray().every((v, i) => Math.abs(v - b.toArray()[i]) < 1e-9);
 
@@ -63,48 +61,6 @@ describe('pieceProgress (F-05): pieces open one after another', () => {
     const length = sectionLength(5);
     expect(length).toBe(5 * REVEAL.STAGGER_MS + REVEAL.PIECE_MS);
     expect(pieceProgress(length, 5)).toBe(1);
-  });
-});
-
-describe('spreadLabels (F-05): bone labels never overlap', () => {
-  it('pushes labels apart to at least the gap, keeping their order', () => {
-    expect(spreadLabels([100, 105, 108, 200], 20)).toEqual([100, 120, 140, 200]);
-  });
-  it('leaves labels that are far enough apart alone', () => {
-    expect(spreadLabels([10, 50, 90], 20)).toEqual([10, 50, 90]);
-  });
-});
-
-describe('bone labels (F-05, DEC-087): the bone name and something about Hicham', () => {
-  it('has labels for every section, the first three on phones, and every text in both languages', () => {
-    for (const part of getParts()) {
-      const all = getBoneLabels(part.id, { phone: false });
-      const phone = getBoneLabels(part.id, { phone: true });
-      expect(all.length).toBeGreaterThan(0);
-      expect(phone).toEqual(all.slice(0, Math.min(3, all.length)));
-      for (const locale of ['en', 'nl']) {
-        setLocale(locale);
-        for (const l of all) {
-          expect(t(`bones.names.${l.name}`)).not.toBe(`bones.names.${l.name}`);
-          expect(t(`bones.texts.${part.id}.${l.anchor}`)).not.toBe(`bones.texts.${part.id}.${l.anchor}`);
-        }
-      }
-    }
-    setLocale('en');
-    expect(validateContent()).toEqual([]);
-  });
-
-  it('gives each side its own texts: the left arm is tools, the right arm projects', () => {
-    expect(t('bones.texts.leftArm.humerus')).not.toBe(t('bones.texts.rightArm.humerus'));
-  });
-
-  it('tells finger bones and toe bones apart in Dutch', () => {
-    const finger = getBoneLabels('leftArm').find((l) => l.anchor === 'phalanges');
-    const toe = getBoneLabels('leftLeg').find((l) => l.anchor === 'phalanges');
-    setLocale('nl');
-    expect(t(`bones.names.${finger.name}`)).toBe('Vingerkootjes');
-    expect(t(`bones.names.${toe.name}`)).toBe('Teenkootjes');
-    setLocale('en');
   });
 });
 

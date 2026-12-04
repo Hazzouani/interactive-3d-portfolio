@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { PART_IDS } from '../model/parts.js';
-import { fill, getBoneLabels, getPart, getProject, t, onLocaleChange } from '../content/index.js';
+import { fill, getPart, getProject, t, onLocaleChange } from '../content/index.js';
 import { createPoses } from './poses.js';
 import { createAssembly } from './assembly.js';
 import { createCallouts } from './callouts.js';
@@ -20,7 +20,9 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
   const announce = createAnnouncer(doc);
   let brainProgress = null;
   const hatch = createHatch(stage, registry, { onProgress: (p) => { brainProgress = p < 1 ? p : null; render(store.get()); } });
-  // Skeleton reveal (F-05): re-render when a section finishes opening, for its bone labels.
+  // Skeleton reveal (F-05): the selected part's shell opens and its bones show, without
+  // labels (DEC-095). Re-render when a section finishes opening or starts closing, so the
+  // outline drops off the opened part and returns when it closes.
   const reveal = createReveal(stage, registry, { onChange: () => render(store.get()) });
 
   // Where each part's center is now, and where it ends up when selected.
@@ -96,17 +98,6 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
       if (state.mode === 'selected') list.push(calloutFor(state.selected, state.selected === 'brain' && brainProgress != null ? { name: fill(t('hints.brainLoading'), { p: Math.round(brainProgress * 100) }) } : {}));
       if (state.hovered && state.hovered !== state.selected) {
         list.push(calloutFor(state.hovered));
-      }
-    }
-    // Bone labels once the selected part has fully opened (F-05): the bone's name, then
-    // something about Hicham (DEC-087); the first three on phones.
-    // (Not while a project is open or hovered: then the project's own callout leads.)
-    if (state.mode === 'selected' && reveal.isOpen(state.selected) && !state.project && !hoveredProject) {
-      // The short list on phones, held either way (narrow, or short like a phone on its side).
-      for (const label of getBoneLabels(state.selected, { phone: stage.size.width < 768 || stage.size.height < 500 })) {
-        const node = reveal.labelAnchor(state.selected, label.anchor);
-        const section = state.selected;
-        if (node) list.push({ key: `bone:${label.anchor}`, anchor: () => node.getWorldPosition(new THREE.Vector3()), prefix: t(`bones.names.${label.name}`), name: t(`bones.texts.${section}.${label.anchor}`), variant: 'bone', clear: () => reveal.bonesBox(section) });
       }
     }
     if (state.selected === 'rightArm' && (state.project || hoveredProject)) {

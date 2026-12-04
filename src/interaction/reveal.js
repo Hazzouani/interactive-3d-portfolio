@@ -85,7 +85,7 @@ export function createReveal(stage, registry, { onChange } = {}) {
     if (!holder) continue;
     const rest = new THREE.Matrix4().compose(holder.position, holder.quaternion, holder.scale); // the model is at rest now
     const pieces = piecesUnder(holder);
-    sections.set(id, { id, holder, rest, pieces, length: lengthOf(pieces), time: 0, target: 0, wait: 0, bones: null, labels: new Map() });
+    sections.set(id, { id, holder, rest, pieces, length: lengthOf(pieces), time: 0, target: 0, wait: 0, bones: null });
   }
 
   let loading = null;
@@ -115,7 +115,6 @@ export function createReveal(stage, registry, { onChange } = {}) {
         o.userData.isBone = true;
         o.raycast = () => {};
         if (o.isMesh) { o.material = o.material?.name === 'bone_text' ? textMaterial : material; o.castShadow = false; o.receiveShadow = false; }
-        if (o.userData.label) section.labels.set(o.userData.label, o);
       });
       // Pieces inside the skeleton itself: the skull cap (DEC-074).
       section.pieces.push(...piecesUnder(bones));
@@ -170,9 +169,6 @@ export function createReveal(stage, registry, { onChange } = {}) {
     return true;
   };
 
-  const box = new THREE.Box3();
-  const boxOf = (object) => box.setFromObject(object, false);
-
   let current = null;
   return {
     /** Opens `id`'s section (null closes all). switching: another part was open, so its
@@ -195,17 +191,8 @@ export function createReveal(stage, registry, { onChange } = {}) {
     },
     /** Starts downloading the skeleton early, e.g. once the visitor is in. */
     preload: () => { if (sections.size && !failed) load(); },
-    /** Fully open: the moment the bone labels may show. */
-    isOpen: (id) => { const s = sections.get(id); return !!s?.bones && s.time >= s.length && s.target === s.length; },
     /** Any piece of this section away from its closed position. */
     isRevealed: (id) => (sections.get(id)?.time ?? 0) > 0,
-    /** The section's bones in world space (for keeping labels off them). */
-    bonesBox(id) {
-      const bones = sections.get(id)?.bones;
-      return bones ? boxOf(bones) : null;
-    },
-    /** The label marker of a bone, for its callout. */
-    labelAnchor: (id, anchor) => sections.get(id)?.labels.get(anchor) ?? null,
     sections,
   };
 }
