@@ -45,7 +45,6 @@ export const fill = (text, values = {}) => String(text).replace(/\{(\w+)\}/g, (_
 export const getSite = () => site;
 export const getParts = () => parts;
 export const getPart = (id) => parts.find((p) => p.id === id);
-export const getPartBySlug = (slug) => parts.find((p) => p.slug === slug);
 export const getSkills = (partId) => skills.filter((s) => !partId || s.part === partId);
 /** Visible projects only, in display order (REQ-020a: hidden ones never reach the UI). */
 export const getProjects = () => projects.filter((p) => p.visible).sort((a, b) => a.order - b.order);
