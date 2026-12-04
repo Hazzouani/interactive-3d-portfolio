@@ -84,7 +84,12 @@ export function createReveal(stage, registry, { onChange } = {}) {
     name: 'bone', color: stage.tokens.bone || '#efe8da', roughness: 0.8, metalness: 0, flatShading: true,
     // A faint glow in the bones' own colour instead of a light inside the body (DEC-076).
     emissive: stage.tokens.bone || '#efe8da', emissiveIntensity: 0.12,
+    // Both sides: the skull cap and the cut skull are single surfaces; seen from inside
+    // they would otherwise vanish (and the engraving inside the cap with them).
+    side: THREE.DoubleSide,
   });
+  // The signature engraved inside the skull cap (DEC-088): dark letters, like the figure.
+  const textMaterial = new THREE.MeshStandardMaterial({ name: 'bone_text', color: stage.tokens.facet || '#2a2f38', roughness: 0.75, metalness: 0, flatShading: true, side: THREE.DoubleSide });
 
   /** Moves each section's bones under its part, using the part's rest pose: the
    *  skeleton can arrive while a part is slid out or the figure is turning. */
@@ -100,7 +105,7 @@ export function createReveal(stage, registry, { onChange } = {}) {
       bones.traverse((o) => {
         o.userData.isBone = true;
         o.raycast = () => {};
-        if (o.isMesh) { o.material = material; o.castShadow = false; o.receiveShadow = false; }
+        if (o.isMesh) { o.material = o.material?.name === 'bone_text' ? textMaterial : material; o.castShadow = false; o.receiveShadow = false; }
         if (o.userData.label) section.labels.set(o.userData.label, o);
       });
       bones.visible = section.time > 0;
