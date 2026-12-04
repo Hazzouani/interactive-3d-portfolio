@@ -122,3 +122,21 @@ describe('selectDirection (F-05): an opened leg slides sideways, so its foot sta
     expect(selectDirection('leftArm', arm).equals(arm)).toBe(true);
   });
 });
+
+import { armSwing, ARM_SWING } from '../src/interaction/poses.js';
+
+describe('armSwing (F-05): the arm beside an opened leg swings out of its way', () => {
+  const sel = (part) => ({ mode: 'selected', selected: part });
+  it('swings only the arm on the same side as the opened leg, outward', () => {
+    expect(armSwing('leftArm', sel('leftLeg'))).toBe(ARM_SWING);
+    expect(armSwing('rightArm', sel('rightLeg'))).toBe(-ARM_SWING);
+    expect(armSwing('rightArm', sel('leftLeg'))).toBe(0);
+    expect(armSwing('leftArm', sel('rightLeg'))).toBe(0);
+  });
+  it('keeps the arms down otherwise, the explode view included', () => {
+    expect(armSwing('leftArm', sel('torso'))).toBe(0);
+    expect(armSwing('leftArm', sel('leftArm'))).toBe(0);
+    expect(armSwing('leftArm', { mode: 'exploded', selected: null })).toBe(0);
+    expect(armSwing('torso', sel('leftLeg'))).toBe(0);
+  });
+});
