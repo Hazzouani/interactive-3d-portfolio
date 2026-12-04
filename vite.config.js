@@ -1,9 +1,12 @@
 import { defineConfig } from 'vite';
+import { htmlMeta } from './scripts/html-meta.js';
 
 export default defineConfig({
   // Relative asset paths, so the build works on any static host and path:
   // Vercel (DEC-064) now, a custom domain later, without knowing the URL.
   base: './',
+  // Title, description and link-preview tags come from the content (T12.2).
+  plugins: [htmlMeta()],
   server: { port: 5173, strictPort: true },
   build: {
     target: 'es2022',
