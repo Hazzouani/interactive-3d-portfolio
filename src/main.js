@@ -10,6 +10,7 @@ import './styles/panel.css';
 import './styles/flat.css';
 
 import { renderChrome } from './ui/chrome.js';
+import { initLocale } from './app/locale.js';
 import { createLoadingScreen } from './ui/loading.js';
 import { showFallback } from './ui/fallback.js';
 import { showTemporaryBadge } from './ui/badge.js';
@@ -42,6 +43,7 @@ import { prefersReducedMotion } from './animation/tween.js';
 async function start() {
   if (param('motion') === 'reduce') document.documentElement.classList.add('reduce-motion');
   document.body.classList.add('is-entering');
+  initLocale(); // before any text is drawn (DEC-071)
   const { nav } = renderChrome();
   if (!hasWebGL()) { showFallback('no-webgl'); return; }
 

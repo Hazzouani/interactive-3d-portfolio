@@ -1,4 +1,4 @@
-import { getParts, getProjects, getSite, maybe, t } from '../content/index.js';
+import { getParts, getProjects, getSite, maybe, t, onLocaleChange } from '../content/index.js';
 import { h, icon, partLabel } from './dom.js';
 import { renderPartBody } from './panel.js';
 import { projectHref, renderProjectDetail } from './projects.js';
@@ -8,7 +8,9 @@ import { projectHref, renderProjectDetail } from './projects.js';
  *  same data as the 3D panels. Used when WebGL is missing, the model fails to
  *  load, or the visitor picks it on a slow connection.
  *  reason: 'no-webgl' | 'load-error' | 'chosen' */
-export function showFallback(reason, doc = document) {
+let stopRelabel = null;
+
+export function showFallback(reason, doc = document, { relabel = false } = {}) {
   doc.body.classList.remove('is-entering'); // the 2D page shows its header straight away
   doc.body.classList.add('is-fallback');
   doc.body.dataset.fallback = reason;
@@ -26,6 +28,13 @@ export function showFallback(reason, doc = document) {
 
   const main = h('main', { class: 'flat', id: 'main' }, notice, getParts().map(section));
   doc.body.appendChild(main);
+  stopRelabel?.();
+  stopRelabel = onLocaleChange(() => {
+    const y = doc.defaultView?.scrollY ?? 0;
+    main.remove();
+    showFallback(reason, doc, { relabel: true });
+    doc.defaultView?.scrollTo({ top: y, behavior: 'instant' }); // not smooth: the reader stays where they were
+  });
 
   // Choosing the 2D version removes the button that had focus; continue from the
   // notice instead of the top of the page (T10.6).
@@ -37,7 +46,7 @@ export function showFallback(reason, doc = document) {
 
   // A deep link (#left-arm, #right-arm/tidehaven) lands on its section.
   const target = location.hash && doc.getElementById(decodeURIComponent(location.hash.slice(1)));
-  if (target) requestAnimationFrame(() => target.scrollIntoView());
+  if (target && !relabel) requestAnimationFrame(() => target.scrollIntoView());
   return main;
 }
 

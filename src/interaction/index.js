@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { PART_IDS } from '../model/parts.js';
-import { fill, getPart, getProject, t } from '../content/index.js';
+import { fill, getPart, getProject, t, onLocaleChange } from '../content/index.js';
 import { createPoses } from './poses.js';
 import { createAssembly } from './assembly.js';
 import { createCallouts } from './callouts.js';
@@ -160,6 +160,7 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
   };
 
   store.subscribe(render);
+  onLocaleChange(() => render(store.get())); // callout labels in the new language (DEC-071)
   stage.onResize(() => { lastFocusKey = ''; render(store.get()); });
   render(store.get());
   return { poses, hatch, objects, render, setCover };

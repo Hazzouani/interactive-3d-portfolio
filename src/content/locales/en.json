@@ -12,6 +12,11 @@
     "email": "email",
     "github": "GitHub"
   },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "nl": "Nederlands"
+  },
   "a11y": {
     "skip": "Skip to sections",
     "stage": "Interactive 3D figure. Each body part opens a section of the portfolio. Use the section list to navigate without the 3D view.",

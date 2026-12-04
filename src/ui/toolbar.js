@@ -1,4 +1,4 @@
-import { t } from '../content/index.js';
+import { t, onLocaleChange } from '../content/index.js';
 import { h } from './dom.js';
 
 /** Overview controls, bottom-right (User Flow §4): Explode all (E) and Reset view.
@@ -14,6 +14,13 @@ export function createToolbar(store, doc = document) {
   }, t('toolbar.reset'));
   const root = h('div', { class: 'toolbar', role: 'group', 'aria-label': t('toolbar.label') }, explode, reset);
   doc.querySelector('.chrome').append(root);
+
+  const kbd = explode.querySelector('.kbd');
+  onLocaleChange(() => {
+    explode.replaceChildren(t('toolbar.explode'), kbd);
+    reset.textContent = t('toolbar.reset');
+    root.setAttribute('aria-label', t('toolbar.label'));
+  });
 
   const sync = (state) => explode.setAttribute('aria-pressed', String(state.mode === 'exploded'));
   store.subscribe(sync);

@@ -10,6 +10,7 @@
 }
 .is-fallback .identity, .is-fallback .contact, .is-fallback .sections { position: static; transform: none; }
 .is-fallback .identity, .is-fallback .contact { background: none; padding: 0; margin: 0; }
+.is-fallback .lang { position: static; background: none; padding: 0; margin-left: 12px; } /* in the 2D header it stays in the contact line */
 .is-fallback .sections { grid-column: 1 / -1; margin-top: 8px; }
 .is-fallback .sections__list { max-width: none; background: none; }
 .is-fallback .identity__name { font-size: 20px; }

@@ -1,4 +1,4 @@
-import { t } from '../content/index.js';
+import { t, onLocaleChange } from '../content/index.js';
 import { h } from './dom.js';
 
 /** Two quiet hints (User Flow §1 and §2):
@@ -12,6 +12,10 @@ export function createHints(store, { doc = document, delay = 4000 } = {}) {
   const start = h('p', { class: 'hint hint--start', 'aria-hidden': 'true', text: t(touch ? 'hints.startTouch' : 'hints.start') });
   const explode = h('p', { class: 'hint hint--explode', 'aria-hidden': 'true', text: t(touch ? 'hints.explodeTouch' : 'hints.explode') });
   doc.querySelector('.chrome').append(start, explode);
+  onLocaleChange(() => {
+    start.textContent = t(touch ? 'hints.startTouch' : 'hints.start');
+    explode.textContent = t(touch ? 'hints.explodeTouch' : 'hints.explode');
+  });
 
   let done = false;
   const events = ['pointerdown', 'keydown', 'wheel'];

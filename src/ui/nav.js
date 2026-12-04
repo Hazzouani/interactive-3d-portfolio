@@ -7,20 +7,31 @@ import { h } from './dom.js';
 export function renderNav(doc = document) {
   const nav = doc.getElementById('sections');
   nav.classList.add('sections');
-  nav.setAttribute('aria-label', t('nav.label'));
   const links = new Map();
+  const names = new Map();
   const list = h('ol', { class: 'sections__list' }, getParts().map((part) => {
-    const label = t(`parts.${part.id}.label`);
-    const link = h('a', {
-      class: 'sections__link', href: `#${part.slug}`, 'data-part': part.id,
-      'aria-label': tf('a11y.navItem', { number: part.number, label, title: t(`parts.${part.id}.title`) }),
-    }, h('span', { class: 'sections__number', text: part.number }), h('span', { class: 'sections__name', text: label }));
+    const name = h('span', { class: 'sections__name' });
+    const link = h('a', { class: 'sections__link', href: `#${part.slug}`, 'data-part': part.id },
+      h('span', { class: 'sections__number', text: part.number }), name);
     links.set(part.id, link);
+    names.set(part.id, name);
     return h('li', { class: 'sections__item' }, link);
   }));
   nav.replaceChildren(list);
 
+  /** Writes the text in the current language (also after a language switch). */
+  const refresh = () => {
+    nav.setAttribute('aria-label', t('nav.label'));
+    for (const part of getParts()) {
+      const label = t(`parts.${part.id}.label`);
+      names.get(part.id).textContent = label;
+      links.get(part.id).setAttribute('aria-label', tf('a11y.navItem', { number: part.number, label, title: t(`parts.${part.id}.title`) }));
+    }
+  };
+  refresh();
+
   return {
+    refresh,
     /** Marks the open part (blue, underlined). */
     setActive(id) {
       for (const [partId, link] of links) {

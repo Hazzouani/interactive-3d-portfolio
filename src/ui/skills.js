@@ -1,4 +1,4 @@
-import { LEVELS, getSkillGroups, getSkillProjects, t, tf } from '../content/index.js';
+import { LEVELS, getSkillGroups, getSkillProjects, t, tf, skillName } from '../content/index.js';
 import { h, replay } from './dom.js';
 
 /** The skill scale and detail card (Design System §6, design 4B, DEC-031).
@@ -22,9 +22,9 @@ export function renderSkills(partId) {
           class: 'skill-row',
           'aria-pressed': 'false',
           'aria-controls': cardId,
-          'aria-label': tf('a11y.skill', { name: skill.name, level: t(`levels.${skill.level}.name`).toLowerCase() }),
+          'aria-label': tf('a11y.skill', { name: skillName(skill), level: t(`levels.${skill.level}.name`).toLowerCase() }),
           onclick: () => select(skill.id),
-        }, h('span', { class: 'skill-row__name', text: skill.name }), scale(skill.level));
+        }, h('span', { class: 'skill-row__name', text: skillName(skill) }), scale(skill.level));
         rows.push({ skill, button, head });
         return h('li', {}, button);
       }),
@@ -58,7 +58,7 @@ function fillCard(card, skill) {
   const projects = getSkillProjects(skill);
   card.replaceChildren(
     h('p', { class: 'skill-detail__title' },
-      h('span', { class: 'skill-detail__name', text: skill.name }), ' ',
+      h('span', { class: 'skill-detail__name', text: skillName(skill) }), ' ',
       h('span', { class: 'skill-detail__level', text: t(`levels.${skill.level}.name`) })),
     h('p', { class: 'skill-detail__text', text: t(`skills.descriptions.${skill.id}`) }),
     projects.length ? h('p', { class: 'skill-detail__used' },

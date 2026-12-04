@@ -1,4 +1,4 @@
-import { cycle, getPart, getParts, getProject, getProjects, getSite, maybe, t, tf } from '../content/index.js';
+import { cycle, getPart, getParts, getProject, getProjects, getSite, maybe, t, tf, onLocaleChange } from '../content/index.js';
 import { h, icon, partLabel, replay } from './dom.js';
 import { renderBlocks } from './blocks.js';
 import { renderSkills } from './skills.js';
@@ -135,6 +135,17 @@ export function createPanel(store, { doc = document, container = doc.querySelect
 
   store.subscribe(render);
   render(store.get());
+
+  // A language switch rewrites the open panel in place (DEC-071): same section, same project.
+  onLocaleChange(() => {
+    close.setAttribute('aria-label', t('panel.close'));
+    close.title = t('panel.close');
+    footer.setAttribute('aria-label', t('a11y.panelNav'));
+    if (!isOpen) return;
+    const top = scroller.scrollTop;
+    fill(store.get());
+    scroller.scrollTop = top;
+  });
   // The panel is a non-modal region on every screen: on phones the figure stays
   // visible above the card (DEC-046 replaces the full-screen dialog of DEC-043).
   phone?.addEventListener?.('change', reportCover);

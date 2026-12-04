@@ -1,4 +1,4 @@
-import { t } from '../content/index.js';
+import { t, onLocaleChange } from '../content/index.js';
 import { h, icon } from './dom.js';
 
 /** The mute toggle (REQ-068): always visible, under the contact links, and it
@@ -14,6 +14,7 @@ export function createSoundToggle(sound, doc = document) {
   button.addEventListener('click', () => sound.setEnabled(!sound.enabled));
   sound.onChange(sync);
   sync(sound.enabled);
+  onLocaleChange(() => { button.setAttribute('aria-label', t('sound.label')); sync(sound.enabled); });
   // Right after the contact links it sits under, so Tab reaches it there too, not
   // last on the page (T10.6). Its position on screen comes from the CSS.
   const contact = doc.getElementById('contact');

@@ -1,0 +1,213 @@
+{
+  "meta": {
+    "title": "Hicham Azzouani | Student Software Development",
+    "description": "Interactief 3D-portfolio van Hicham Azzouani, student Software Development.",
+    "previewAlt": "Het 3D-figuur van Hicham Azzouani in een witte studio, naast zijn naam en Student Software Development"
+  },
+  "identity": {
+    "role": "Student Software Development"
+  },
+  "contact": {
+    "label": "Contact",
+    "email": "e-mail",
+    "github": "GitHub"
+  },
+  "language": {
+    "label": "Taal",
+    "en": "English",
+    "nl": "Nederlands"
+  },
+  "a11y": {
+    "skip": "Naar de onderdelen",
+    "stage": "Interactief 3D-figuur. Elk lichaamsdeel opent een onderdeel van het portfolio. Gebruik de lijst met onderdelen om zonder de 3D-weergave te navigeren.",
+    "opened": "{label} — {title} geopend",
+    "overview": "Terug naar het overzicht",
+    "exploded": "Alle zes de delen uit elkaar gehaald. Druk op 1 tot en met 6 om er een te openen.",
+    "project": "{name} geopend",
+    "navItem": "{number} {label} — {title}",
+    "skill": "{name}, {level}",
+    "panelNav": "Meer onderdelen",
+    "newTab": "(opent in een nieuw tabblad)"
+  },
+  "credits": {
+    "brain": "3D-model van het brein:",
+    "rightArm": "3D-model:",
+    "by": "door"
+  },
+  "nav": {
+    "label": "Onderdelen"
+  },
+  "toolbar": {
+    "label": "Weergave",
+    "explode": "Alles uit elkaar",
+    "reset": "Weergave herstellen"
+  },
+  "panel": {
+    "close": "Sluiten",
+    "previous": "Vorige: {number} {label}",
+    "next": "Volgende: {number} {label}",
+    "allProjects": "Alle projecten",
+    "nextProject": "Volgend project: {name}"
+  },
+  "parts": {
+    "brain": {
+      "label": "Brein",
+      "theme": "about",
+      "title": "Over mij",
+      "intro": "Ik heb niet alleen ideeën — ik maak er echte projecten van en ga door tot ze werken.",
+      "blocks": [
+        { "label": "Wie ik ben", "text": "Een bouwer die ideeën werkelijkheid maakt. Ambitieus, nieuwsgierig, analytisch, creatief en ondernemend." },
+        { "label": "Waarom software", "text": "Ik geloof dat softwareontwikkeling de toekomst is. Zo worden ideeën echte producten, en ik wil een van de mensen zijn die ze bouwen." },
+        { "label": "Wat mij drijft", "text": "Nieuwe dingen leren, mijn vaardigheden verbeteren, en enorme ideeën omzetten in echte projecten." },
+        { "label": "Hoe ik problemen oplos", "text": "Eerst zorg ik dat ik het probleem begrijp. Dan deel ik het op in kleinere stukken en los ik ze een voor een op." },
+        { "label": "Naast het scherm", "text": "Als ik niet aan het programmeren ben, ben ik aan het sporten." },
+        { "label": "Wat ik zoek", "text": "Eerst een stage, daarna een baan als softwareontwikkelaar." }
+      ]
+    },
+    "torso": {
+      "label": "Romp",
+      "theme": "foundation",
+      "title": "Basis en ontwikkeling",
+      "intro": "Hoe ik werk, en hoe ik mezelf blijf ontwikkelen.",
+      "blocks": [
+        { "label": "Opleiding", "text": "Software Developer, 2e jaar, aan het Grafisch Lyceum Rotterdam." },
+        { "label": "Hoe ik werk", "text": "Ik ben lead developer geweest in een team van vier, en ik heb projecten helemaal alleen gebouwd, van begin tot eind. Hoe dan ook deel ik het werk op in kleine stukken en maak ik ze een voor een af." },
+        { "label": "Hoe ik blijf groeien", "text": "Ik blijf nieuwe dingen leren en mijn vaardigheden verbeteren, en ik ga door met grote ideeën tot het echte projecten zijn." },
+        { "label": "Tools waarmee ik werk", "text": "AI-tools horen bij hoe ik bouw: Claude Code, Codex en Gemini. Git en GitHub voor versiebeheer." }
+      ]
+    },
+    "leftArm": {
+      "label": "Linkerarm",
+      "theme": "tools",
+      "title": "Tools en vaardigheden",
+      "intro": "Kies een tool om te zien wat ik ermee doe en waar ik hem heb gebruikt.",
+      "tableHeader": "Tool"
+    },
+    "rightArm": {
+      "label": "Rechterarm",
+      "theme": "projects",
+      "title": "Projecten en creativiteit",
+      "intro": "Kies een project om te zien wat ik heb gebouwd en wat mijn rol was."
+    },
+    "leftLeg": {
+      "label": "Linkerbeen",
+      "theme": "back-end",
+      "title": "Back-end development",
+      "intro": "Kies een technologie om te zien wat ik ermee doe en waar ik hem heb gebruikt.",
+      "groups": {
+        "languages": "Talen",
+        "databases": "Databases"
+      }
+    },
+    "rightLeg": {
+      "label": "Rechterbeen",
+      "theme": "front-end",
+      "title": "Front-end development",
+      "intro": "Kies een technologie om te zien wat ik ermee doe en waar ik hem heb gebruikt.",
+      "tableHeader": "Technologie"
+    }
+  },
+  "levels": {
+    "learning": { "name": "Aan het leren" },
+    "comfortable": { "name": "Vertrouwd" },
+    "experienced": { "name": "Ervaren" }
+  },
+  "skills": {
+    "tableHeader": "Tool",
+    "usedIn": "Gebruikt in:",
+    "names": {
+      "databases": "MySQL, SQLite, phpMyAdmin, ERD-ontwerp"
+    },
+    "descriptions": {
+      "blender": "Ik maak en animeer 3D-modellen in Blender, zoals de zeven geanimeerde vishengels in TideHaven.",
+      "unity": "Ik heb twee games gebouwd in Unity: TideHaven, een visgame waarbij ik een team van vier leidde, en een lasergame met puzzels die ik alleen heb gemaakt.",
+      "git": "Ik gebruik Git en GitHub om mijn wijzigingen bij te houden en mijn code te delen. De code van dit portfolio staat ook op GitHub.",
+      "ai-tools": "Deze AI-tools helpen me mijn grote ideeën werkelijkheid te maken: ik ben niet meer beperkt tot mijn eigen vaardigheden.",
+      "csharp": "Ik schrijf de gamelogica van mijn Unity-games in C#: het vissen en de boten in TideHaven, en de reflectielogica die de laser laat weerkaatsen in mijn puzzelgame.",
+      "php": "Ik gebruik PHP om de serverkant van websites te bouwen. Bij Ontkoking, een teamproject, heb ik de pagina gebouwd waar je een recept toevoegt.",
+      "databases": "Ik ontwerp databases met ERD's, zoals die van Ontkoking, waar mijn pagina voor het toevoegen van recepten elk recept in de database opslaat.",
+      "html": "Met HTML begint elke website die ik bouw, van een interactief prentenboek tot een receptensite.",
+      "css": "Met CSS geef ik mijn sites hun uiterlijk, van de prentenboekpagina's van The Thief Who Stole Thunder tot de receptpagina van Ontkoking.",
+      "javascript": "Ik gebruik JavaScript om pagina's interactief te maken, zoals de minigames in The Thief Who Stole Thunder: de stippen verbinden en zand scheppen."
+    }
+  },
+  "projects": {
+    "tidehaven": {
+      "screenshotAlt": "Uitzicht vanaf een houten steiger: een gouden vishengel uitgeworpen in blauwe zee, met een personage met hoed op het gras",
+      "line": "Een visgame in Unity met NPC-winkels, 7 geanimeerde hengels uit Blender en boten om mee te varen, gebouwd in een team",
+      "description": "Spelers varen met een boot de zee op om te vissen. Ze verkopen hun vangst voor munten en kopen daarmee betere boten en hengelupgrades, zodat ze zeldzamere vissen kunnen vangen.",
+      "role": "Lead developer in een team van 4",
+      "built": "Ik heb de vishengels gebouwd, de map, hoe de boten werken, het vissen zelf, en de NPC's met hun dialogen.",
+      "challenges": "Het moeilijkste was zorgen dat alle colliders met elkaar en met de map samenwerkten, zodat niets ergens doorheen valt.",
+      "learned": "Hoe colliders en physics werken in Unity, en hoe je een team van vier leidt bij één game."
+    },
+    "laser-puzzle": {
+      "screenshotAlt": "Een level in de ruimte: een rode laser kaatst tussen spiegels in de groene stralen van vliegende schotels tot hij de aarde bereikt",
+      "line": "Een puzzelgame waarin je spiegels draait om een laser naar zijn doel te laten kaatsen, met eigen reflectielogica in C#",
+      "description": "Drie levels die steeds moeilijker worden, met meer obstakels, meer spiegels en nepspiegels die veranderen hoe de map eruitziet.",
+      "role": "Soloproject: ik heb alles gebouwd",
+      "challenges": "Het moeilijkste was de reflecties goed krijgen, zodat de laser op elke spiegel weerkaatst zoals het hoort.",
+      "learned": "Hoe je reflecties in code uitrekent, en hoe je elk level net iets moeilijker maakt dan het vorige."
+    },
+    "thief-thunder": {
+      "line": "Een interactieve prentenboekwebsite over een zelfbedachte mythe over Kavu, een vossengeest die de storm steelt",
+      "description": "Bezoekers scrollen door een zelfbedachte mythe, verteld als prentenboek, met onderweg kleine minigames, zoals stippen verbinden en zand scheppen.",
+      "role": "Soloproject: ik heb alles gebouwd",
+      "challenges": "Het moeilijkste waren de kleine minigames, zoals stippen verbinden en zand scheppen. AI hielp me ze te bouwen.",
+      "learned": "Hoe je een verhaal interactief maakt met JavaScript, en hoe AI me kan helpen dingen te bouwen die ik nog niet alleen kon bouwen."
+    },
+    "ontkoking": {
+      "screenshotAlt": "De startpagina van de receptensite, met een zoekbalk voor recepten en filters zoals Vegetarisch en Glutenvrij",
+      "line": "Een receptensite in PHP, gebouwd als teamproject",
+      "description": "Bezoekers kunnen hun eigen recepten toevoegen en alle andere bekijken.",
+      "role": "Pagina voor het toevoegen van recepten en databaseontwerp (ERD)",
+      "built": "Op mijn pagina voor het toevoegen van recepten vul je de ingrediënten, de bereiding en een foto in. Als je opslaat, gaat het recept de database in en verschijnt het op de hoofdpagina.",
+      "challenges": "Het moeilijkste was zorgen dat de recepten uit de database op de pagina verschenen.",
+      "learned": "Hoe je een database beter gebruikt: opslaan wat iemand invult en dat op een pagina laten zien."
+    }
+  },
+  "fields": {
+    "description": "Beschrijving",
+    "role": "Rol",
+    "tech": "Technologieën",
+    "period": "Periode",
+    "built": "Wat ik heb gebouwd",
+    "challenges": "Uitdagingen",
+    "learned": "Wat ik heb geleerd",
+    "github": "GitHub",
+    "demo": "Live demo",
+    "images": "Afbeeldingen"
+  },
+  "loading": {
+    "label": "In elkaar zetten…",
+    "progress": "Het 3D-figuur wordt geladen",
+    "view2d": "Bekijk de 2D-versie"
+  },
+  "start": {
+    "enter": "Start",
+    "sound": "Geluid",
+    "soundOff": "uit",
+    "soundOn": "aan"
+  },
+  "sound": {
+    "label": "Geluid",
+    "on": "Geluid aan",
+    "off": "Geluid uit"
+  },
+  "fallback": {
+    "error": "De 3D-weergave kon niet laden. Hier is alles in 2D.",
+    "chosen": "Je bekijkt de 2D-versie van dit portfolio.",
+    "retry": "3D opnieuw proberen",
+    "open3d": "Bekijk in 3D"
+  },
+  "model": {
+    "temporary": "Tijdelijke etalagepop — het definitieve figuur wordt nog gemodelleerd"
+  },
+  "hints": {
+    "start": "Klik op een deel om te ontdekken",
+    "startTouch": "Tik op een deel om te ontdekken",
+    "explode": "Klik op een deel om het te openen · E of Esc om weer in elkaar te zetten",
+    "explodeTouch": "Tik op een deel om het te openen · Tik nog eens op Alles uit elkaar om weer in elkaar te zetten",
+    "brainLoading": "brein {p}%"
+  }
+}

@@ -5,15 +5,54 @@ import parts from './data/parts.json';
 import skills from './data/skills.json';
 import projects from './data/projects.json';
 import en from './locales/en.json';
+import nl from './locales/nl.json';
 
-const locales = { en };
+const locales = { en, nl };
 let current = site.defaultLocale;
+const listeners = new Set();
 
 export const LEVELS = Object.freeze(['learning', 'comfortable', 'experienced']);
 
+/** The languages the site offers, in switch order (site.json → locales). */
+export const getLocales = () => site.locales.filter((code) => locales[code]);
+/** The current language code, e.g. 'en'. */
+export const getLocale = () => current;
+
+/** Switches the language and tells every listener (the UI re-renders its text).
+ * @param {string} locale
+ */
 export function setLocale(locale) {
   if (!locales[locale]) throw new Error(`Unknown locale "${locale}"`);
+  if (locale === current) return;
   current = locale;
+  // A copy: a listener may stop itself and register a new one (the 2D version
+  // rebuilds itself); iterating the live set would call the new one too, forever.
+  for (const fn of [...listeners]) fn(locale);
+}
+
+/** Calls fn(locale) after every language switch. Returns a function that stops it.
+ * @param {(locale: string) => void} fn
+ * @returns {() => void}
+ */
+export function onLocaleChange(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+/**
+ * The language for a visit (DEC-071): the visitor's own earlier choice, else the
+ * first browser language the site has (nl-BE → nl), else the default.
+ * @param {{ stored?: string | null, languages?: readonly string[] }} input
+ * @returns {string}
+ */
+export function chooseLocale({ stored, languages = [] } = {}) {
+  const available = getLocales();
+  if (stored && available.includes(stored)) return stored;
+  for (const lang of languages) {
+    const code = String(lang).toLowerCase().split('-')[0];
+    if (available.includes(code)) return code;
+  }
+  return site.defaultLocale;
 }
 
 const lookup = (dict, key) => key.split('.').reduce((node, k) => (node == null ? undefined : node[k]), dict);
@@ -46,6 +85,8 @@ export const getSite = () => site;
 export const getParts = () => parts;
 export const getPart = (id) => parts.find((p) => p.id === id);
 export const getSkills = (partId) => skills.filter((s) => !partId || s.part === partId);
+/** A skill's display name: the locale's version if it has one ("ERD design" → "ERD-ontwerp"), else the name in the data. */
+export const skillName = (skill) => maybe(`skills.names.${skill.id}`) ?? skill.name;
 /** Visible projects only, in display order (REQ-020a: hidden ones never reach the UI). */
 export const getProjects = () => projects.filter((p) => p.visible).sort((a, b) => a.order - b.order);
 export const getProject = (id) => getProjects().find((p) => p.id === id);
@@ -127,5 +168,16 @@ export function validateContent(data = { site, parts, skills, projects, locales 
     for (const s of data.skills) if (!dict.skills?.descriptions?.[s.id]) errors.push(`${code}: missing description for skill ${s.id}`);
     for (const p of data.projects) if (!dict.projects?.[p.id]?.line) errors.push(`${code}: missing line for project ${p.id}`);
   }
+  const base = data.locales[(data.site ?? site).defaultLocale];
+  for (const [code, dict] of Object.entries(data.locales)) {
+    if (!base || dict === base) continue;
+    for (const key of leafKeys(base)) if (lookup(dict, key) === undefined) errors.push(`${code}: missing text ${key}`);
+  }
   return errors;
+}
+
+/** Every text key in a locale, e.g. 'parts.brain.title' or 'parts.brain.blocks.0.text'. */
+function leafKeys(node, prefix = '') {
+  if (node === null || typeof node !== 'object') return [prefix];
+  return Object.entries(node).flatMap(([k, v]) => leafKeys(v, prefix ? `${prefix}.${k}` : k));
 }
