@@ -67,7 +67,9 @@ export function createOutline(stage, { widthPx = 2.5 } = {}) {
       // A hull is a child of its mesh, so callers that collect "every mesh under
       // the part" also pass the hulls. Outlining those created a hull of the hull
       // on every hover and selection: more memory and draw calls each time (BUG-007).
-      current = meshes.filter((m) => !m.userData.isOutline);
+      // The inner walls of an opening part (F-05) are left out too: each piece's hull
+      // bent around its own cut and showed as a blue line over the next piece.
+      current = meshes.filter((m) => !m.userData.isOutline && !m.userData.innerWall);
       for (const m of current) hullOf(m).visible = true;
       stage.invalidate();
     },

@@ -32,6 +32,9 @@ export function applyMaterials(registry, { tokens, quality }) {
 
   registry.root.traverse((o) => {
     if (!o.isMesh) return;
+    // The inner walls of the opening halves (F-05) are the dark facet too, but the
+    // outline and the ghost leave them out: their outline showed as a line along the cut.
+    if (o.material?.name === 'shell_inner') o.userData.innerWall = true;
     const isShell = shellMeshes.has(o);
     o.material = regionMaterial(o.material?.name, isShell);
     if (isShell) o.renderOrder = 2; // after the brain inside it

@@ -21,3 +21,12 @@ All four are licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 
 | Mirror | Unity Laser Puzzle | [Magic Mirror](https://sketchfab.com/3d-models/magic-mirror-184baa16500841ef86fdc94e62017e58) | [allyc3d](https://sketchfab.com/AllyC3D) |
 | Book | The Thief Who Stole Thunder | [Book](https://sketchfab.com/3d-models/book-0cae68e893dc4d94bf2013a02789efe6) | [mhart](https://sketchfab.com/mhart) |
 | Frying pan | Ontkoking | [Old frying pan](https://sketchfab.com/3d-models/old-frying-pan-a976c9fadff94869919f4210b887586f) | [Irina.Tuchna](https://sketchfab.com/Irina.Tuchna) |
+
+## 3D skeleton model
+
+- **Model:** "Skeleton" by [GrowingCrab2683](https://sketchfab.com/GrowingCrab2683)
+- **Source:** https://sketchfab.com/3d-models/skeleton-48bbfaa46f9c4ee184454018baaae31d
+- **License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- **Changes:** split into six sections, posed from its T-pose into the figure's pose, each section scaled and fitted inside the figure (the hands narrowed and the fingers shortened, the pelvis made smaller, the skull cap cut off), simplified to about a fifth of its triangles, and coloured with the site's own flat material instead of the original textures (`public/models/skeleton.glb`).
+
+The site credits the model at the bottom of every section, because each section shows part of the skeleton.

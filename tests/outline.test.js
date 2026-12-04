@@ -29,4 +29,16 @@ describe('outline (BUG-007)', () => {
     outline.set([]);
     expect(hull.visible).toBe(false);
   });
+
+  it('leaves the inner walls of an opening part out, so no line shows along a cut (F-05)', () => {
+    const part = new THREE.Group();
+    const skin = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial());
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial());
+    wall.userData.innerWall = true;
+    part.add(skin, wall);
+    const outline = createOutline(stage);
+    outline.set(meshesOf(part));
+    expect(skin.children.some((c) => c.userData.isOutline)).toBe(true);
+    expect(wall.children.some((c) => c.userData.isOutline)).toBe(false);
+  });
 });

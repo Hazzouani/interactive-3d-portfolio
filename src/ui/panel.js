@@ -13,8 +13,9 @@ export function renderPartBody(partId) {
   if (!credits.length) return body;
   // Models by other people are credited where they're used (CC BY, DEC-051).
   const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text, h('span', { class: 'visually-hidden', text: ` ${t('a11y.newTab')}` }));
+  // A credit's label is its part, or its own (the skeleton is credited in every section, F-05).
   return h('div', { class: 'part-body' }, body, credits.map((c) => h('p', { class: 'credit' },
-    `${t(`credits.${c.part}`)} `, link(c.url, c.title), ` ${t('credits.by')} `, link(c.authorUrl, c.author), ' (', link(c.licenseUrl, c.license), ')')));
+    `${t(`credits.${c.label ?? c.part}`)} `, link(c.url, c.title), ` ${t('credits.by')} `, link(c.authorUrl, c.author), ' (', link(c.licenseUrl, c.license), ')')));
 }
 
 /** The content panel (Design System §6): a floating white card on the right

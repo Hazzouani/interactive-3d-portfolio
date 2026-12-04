@@ -41,6 +41,7 @@ export function createAssembly(stage, registry) {
     const inverse = part.object.matrixWorld.clone().invert();
     part.object.traverse((o) => {
       if (!o.isMesh || o.userData.isOutline) return; // the outline hulls are copies of the part's meshes (BUG-007)
+      if (o.userData.innerWall) return; // the opening halves' inner walls showed through the see-through ghost (F-05)
       // Shares the part's geometry, so it costs no memory (and must not be disposed).
       const copy = noRaycast(new THREE.Mesh(o.geometry, ghostMaterial));
       copy.applyMatrix4(inverse.clone().multiply(o.matrixWorld));

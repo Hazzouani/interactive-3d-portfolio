@@ -19,4 +19,15 @@ describe('applyMaterials', () => {
     expect(letters.material.transparent).toBe(false);
     expect(plate.material.color.getHexString()).toBe('2a2f38');
   });
+
+  it('gives the inner walls of the opening halves the dark facet and marks them (F-05)', () => {
+    const root = new THREE.Group();
+    const wall = meshNamed('shell_inner');
+    const sleeve = meshNamed('hicham_shirt');
+    root.add(wall, sleeve);
+    applyMaterials({ root, shell: [] }, { tokens, quality: { shadows: false } });
+    expect(wall.material.color.getHexString()).toBe('2a2f38');
+    expect(wall.userData.innerWall).toBe(true);
+    expect(sleeve.userData.innerWall).toBeUndefined();
+  });
 });

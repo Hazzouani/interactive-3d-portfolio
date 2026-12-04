@@ -56,6 +56,66 @@
       "authorUrl": "https://sketchfab.com/Irina.Tuchna",
       "license": "CC BY 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "part": "brain",
+      "label": "skeleton",
+      "title": "Skeleton",
+      "url": "https://sketchfab.com/3d-models/skeleton-48bbfaa46f9c4ee184454018baaae31d",
+      "author": "GrowingCrab2683",
+      "authorUrl": "https://sketchfab.com/GrowingCrab2683",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "part": "torso",
+      "label": "skeleton",
+      "title": "Skeleton",
+      "url": "https://sketchfab.com/3d-models/skeleton-48bbfaa46f9c4ee184454018baaae31d",
+      "author": "GrowingCrab2683",
+      "authorUrl": "https://sketchfab.com/GrowingCrab2683",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "part": "leftArm",
+      "label": "skeleton",
+      "title": "Skeleton",
+      "url": "https://sketchfab.com/3d-models/skeleton-48bbfaa46f9c4ee184454018baaae31d",
+      "author": "GrowingCrab2683",
+      "authorUrl": "https://sketchfab.com/GrowingCrab2683",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "part": "rightArm",
+      "label": "skeleton",
+      "title": "Skeleton",
+      "url": "https://sketchfab.com/3d-models/skeleton-48bbfaa46f9c4ee184454018baaae31d",
+      "author": "GrowingCrab2683",
+      "authorUrl": "https://sketchfab.com/GrowingCrab2683",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "part": "leftLeg",
+      "label": "skeleton",
+      "title": "Skeleton",
+      "url": "https://sketchfab.com/3d-models/skeleton-48bbfaa46f9c4ee184454018baaae31d",
+      "author": "GrowingCrab2683",
+      "authorUrl": "https://sketchfab.com/GrowingCrab2683",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "part": "rightLeg",
+      "label": "skeleton",
+      "title": "Skeleton",
+      "url": "https://sketchfab.com/3d-models/skeleton-48bbfaa46f9c4ee184454018baaae31d",
+      "author": "GrowingCrab2683",
+      "authorUrl": "https://sketchfab.com/GrowingCrab2683",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
     }
   ]
 }

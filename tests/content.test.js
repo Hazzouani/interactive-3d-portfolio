@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateContent, getProjects, getSkills, getParts, t } from '../src/content/index.js';
+import { validateContent, getProjects, getSkills, getParts, getSite, setLocale, t } from '../src/content/index.js';
 
 describe('content', () => {
   it('has no broken references, duplicates or missing translations', () => {
@@ -36,5 +36,21 @@ describe('content', () => {
       'skill s: unknown level expert',
       'skill s: unknown project nope',
     ]);
+  });
+});
+
+describe('skeleton credit (F-05, DEC-080)', () => {
+  it('credits the CC BY skeleton in every section, with its label in both languages', () => {
+    const credits = getSite().credits.filter((c) => c.label === 'skeleton');
+    expect(credits.map((c) => c.part).sort()).toEqual(getParts().map((p) => p.id).sort());
+    for (const c of credits) {
+      expect(c.author).toBe('GrowingCrab2683');
+      expect(c.license).toBe('CC BY 4.0');
+    }
+    for (const locale of ['en', 'nl']) {
+      setLocale(locale);
+      expect(t('credits.skeleton')).not.toBe('credits.skeleton');
+    }
+    setLocale('en');
   });
 });
