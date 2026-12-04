@@ -4,14 +4,18 @@ import { cycle, getParts, getProjectFields, getProjects, getSkillGroups, getSkil
 describe('panel content (Phase 7)', () => {
   it('shows only project fields that have content (REQ-021)', () => {
     const fields = getProjectFields('tidehaven');
-    expect(fields.map((f) => f.key)).toEqual(['description', 'role', 'tech', 'period', 'built', 'challenges', 'learned']);
+    expect(fields.map((f) => f.key)).toEqual(['description', 'role', 'tech', 'period', 'built', 'challenges', 'learned', 'github']);
     expect(fields.find((f) => f.key === 'role')).toMatchObject({ label: 'Role', value: 'Lead developer in a team of 4' });
     expect(fields.find((f) => f.key === 'tech').value).toEqual(['Unity', 'C#', 'Blender']);
     expect(fields.find((f) => f.key === 'built').label).toBe('What I built');
-    // Solo projects have no "What I built" section, and no project has a repo or demo yet.
+    // Only TideHaven has a public repository (T12.1b); no project has a demo.
+    expect(fields.find((f) => f.key === 'github').value).toBe('https://github.com/Hazzouani/TideHaven');
+    // Solo projects have no "What I built" section.
     expect(getProjectFields('laser-puzzle').map((f) => f.key)).not.toContain('built');
     for (const project of getProjects()) {
-      expect(getProjectFields(project.id).some((f) => ['github', 'demo'].includes(f.key))).toBe(false);
+      const keys = getProjectFields(project.id).map((f) => f.key);
+      expect(keys).not.toContain('demo');
+      if (project.id !== 'tidehaven') expect(keys).not.toContain('github');
     }
   });
 

@@ -1,7 +1,8 @@
 {
   "meta": {
-    "title": "Hicham Azzouani — Student Software Development",
-    "description": "Interactive 3D portfolio of Hicham Azzouani, student software developer."
+    "title": "Hicham Azzouani | Student Software Development",
+    "description": "Interactive 3D portfolio of Hicham Azzouani, student software developer.",
+    "previewAlt": "Hicham Azzouani's 3D figure in a white studio, next to his name and Student Software Development"
   },
   "identity": {
     "role": "Student Software Development"
@@ -124,6 +125,7 @@
   },
   "projects": {
     "tidehaven": {
+      "screenshotAlt": "First-person view from a wooden pier: a golden fishing rod cast into blue sea, with a character in a hat standing on the grass",
       "line": "A Unity fishing game with NPC shops, 7 animated Blender rods and sailable boats, built as a team",
       "description": "Players take a boat out to sea to catch fish. They sell their catch for coins and spend them on better boats and fishing-rod upgrades, so they can catch rarer fish.",
       "role": "Lead developer in a team of 4",
@@ -132,6 +134,7 @@
       "learned": "How colliders and physics work in Unity, and how to lead a team of four on one game."
     },
     "laser-puzzle": {
+      "screenshotAlt": "A space-themed level: a red laser bounces between mirrors held in the green beams of flying saucers until it reaches the Earth",
       "line": "A puzzle game where you rotate mirrors to bounce a laser to its target, with custom C# reflection logic",
       "description": "Three levels that get harder each time, with more obstacles, more mirrors and fakes that change how the map looks.",
       "role": "Solo project: I built everything",
@@ -146,6 +149,7 @@
       "learned": "How to make a story interactive with JavaScript, and how AI can help me build things I couldn't build on my own yet."
     },
     "ontkoking": {
+      "screenshotAlt": "The home page of the recipe site, with a recipe search bar and filters such as Vegetarisch and Glutenvrij",
       "line": "A PHP recipe site built as a team project",
       "description": "Visitors can add their own recipes and browse all the others.",
       "role": "Add-recipe page and database design (ERD)",
