@@ -1,5 +1,5 @@
 /** Deep links (DEC-026): every state has a URL hash, e.g. #left-arm or
- *  #right-arm/tidehaven. Works on GitHub Pages because hashes need no server. */
+ *  #right-arm/tidehaven. Works on any static host (Vercel, DEC-064) because hashes need no server. */
 import { getParts, getProject } from '../content/index.js';
 
 export function stateToHash(state) {
