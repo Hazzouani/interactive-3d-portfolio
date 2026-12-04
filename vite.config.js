@@ -1,6 +1,7 @@
 import { readdirSync, statSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import { htmlMeta } from './scripts/html-meta.js';
+import { vercelAnalytics } from './scripts/analytics.js';
 
 // Sizes of the models, for the loading bar when the host sends no
 // Content-Length (Vercel compresses them with Brotli; src/model/loader.js).
@@ -13,7 +14,8 @@ export default defineConfig({
   // Vercel (DEC-064) now, a custom domain later, without knowing the URL.
   base: './',
   // Title, description and link-preview tags come from the content (T12.2).
-  plugins: [htmlMeta()],
+  // Visitor statistics, live site only (DEC-072).
+  plugins: [htmlMeta(), vercelAnalytics()],
   server: { port: 5173, strictPort: true },
   build: {
     target: 'es2022',
