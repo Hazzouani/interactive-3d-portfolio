@@ -1,7 +1,14 @@
+import { readdirSync, statSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import { htmlMeta } from './scripts/html-meta.js';
 
+// Sizes of the models, for the loading bar when the host sends no
+// Content-Length (Vercel compresses them with Brotli; src/model/loader.js).
+const modelsDir = new URL('./public/models/', import.meta.url);
+const modelSizes = Object.fromEntries(readdirSync(modelsDir).filter((f) => f.endsWith('.glb')).map((f) => [f, statSync(new URL(f, modelsDir)).size]));
+
 export default defineConfig({
+  define: { __MODEL_SIZES__: JSON.stringify(modelSizes) },
   // Relative asset paths, so the build works on any static host and path:
   // Vercel (DEC-064) now, a custom domain later, without knowing the URL.
   base: './',
