@@ -1,47 +1,47 @@
 {
-  "_about": "Skeleton reveal (F-05): which bone labels each section shows, in order. anchor = the label marker in skeleton.glb (label_<section>_<anchor>); text = the key under bones.* in the locale files; phone = also shown on phones (< 768 px).",
+  "_about": "Skeleton reveal (F-05): the bone labels each section shows, in order. anchor = the label marker in skeleton.glb (label_<section>_<anchor>); name = the bone's name under bones.names.* in the locale files; the label's own text is bones.texts.<section>.<anchor> (DEC-087). Phones show the first three (F-05 Bone Labels Q A3).",
   "brain": [
-    { "anchor": "skull", "text": "skull", "phone": true },
-    { "anchor": "mandible", "text": "mandible", "phone": true }
+    { "anchor": "skull", "name": "skull", "phone": true },
+    { "anchor": "mandible", "name": "mandible", "phone": true }
   ],
   "torso": [
-    { "anchor": "spine", "text": "spine", "phone": true },
-    { "anchor": "ribCage", "text": "ribCage", "phone": true },
-    { "anchor": "sternum", "text": "sternum", "phone": false },
-    { "anchor": "pelvis", "text": "pelvis", "phone": true }
+    { "anchor": "spine", "name": "spine", "phone": true },
+    { "anchor": "ribCage", "name": "ribCage", "phone": true },
+    { "anchor": "sternum", "name": "sternum", "phone": true },
+    { "anchor": "pelvis", "name": "pelvis", "phone": false }
   ],
   "leftArm": [
-    { "anchor": "humerus", "text": "humerus", "phone": true },
-    { "anchor": "radius", "text": "radius", "phone": true },
-    { "anchor": "ulna", "text": "ulna", "phone": true },
-    { "anchor": "carpals", "text": "carpals", "phone": false },
-    { "anchor": "metacarpals", "text": "metacarpals", "phone": false },
-    { "anchor": "phalanges", "text": "fingerPhalanges", "phone": false }
+    { "anchor": "humerus", "name": "humerus", "phone": true },
+    { "anchor": "radius", "name": "radius", "phone": true },
+    { "anchor": "ulna", "name": "ulna", "phone": true },
+    { "anchor": "carpals", "name": "carpals", "phone": false },
+    { "anchor": "metacarpals", "name": "metacarpals", "phone": false },
+    { "anchor": "phalanges", "name": "fingerPhalanges", "phone": false }
   ],
   "rightArm": [
-    { "anchor": "humerus", "text": "humerus", "phone": true },
-    { "anchor": "radius", "text": "radius", "phone": true },
-    { "anchor": "ulna", "text": "ulna", "phone": true },
-    { "anchor": "carpals", "text": "carpals", "phone": false },
-    { "anchor": "metacarpals", "text": "metacarpals", "phone": false },
-    { "anchor": "phalanges", "text": "fingerPhalanges", "phone": false }
+    { "anchor": "humerus", "name": "humerus", "phone": true },
+    { "anchor": "radius", "name": "radius", "phone": true },
+    { "anchor": "ulna", "name": "ulna", "phone": true },
+    { "anchor": "carpals", "name": "carpals", "phone": false },
+    { "anchor": "metacarpals", "name": "metacarpals", "phone": false },
+    { "anchor": "phalanges", "name": "fingerPhalanges", "phone": false }
   ],
   "leftLeg": [
-    { "anchor": "femur", "text": "femur", "phone": true },
-    { "anchor": "patella", "text": "patella", "phone": true },
-    { "anchor": "tibia", "text": "tibia", "phone": true },
-    { "anchor": "fibula", "text": "fibula", "phone": false },
-    { "anchor": "tarsals", "text": "tarsals", "phone": false },
-    { "anchor": "metatarsals", "text": "metatarsals", "phone": false },
-    { "anchor": "phalanges", "text": "toePhalanges", "phone": false }
+    { "anchor": "femur", "name": "femur", "phone": true },
+    { "anchor": "patella", "name": "patella", "phone": true },
+    { "anchor": "tibia", "name": "tibia", "phone": true },
+    { "anchor": "fibula", "name": "fibula", "phone": false },
+    { "anchor": "tarsals", "name": "tarsals", "phone": false },
+    { "anchor": "metatarsals", "name": "metatarsals", "phone": false },
+    { "anchor": "phalanges", "name": "toePhalanges", "phone": false }
   ],
   "rightLeg": [
-    { "anchor": "femur", "text": "femur", "phone": true },
-    { "anchor": "patella", "text": "patella", "phone": true },
-    { "anchor": "tibia", "text": "tibia", "phone": true },
-    { "anchor": "fibula", "text": "fibula", "phone": false },
-    { "anchor": "tarsals", "text": "tarsals", "phone": false },
-    { "anchor": "metatarsals", "text": "metatarsals", "phone": false },
-    { "anchor": "phalanges", "text": "toePhalanges", "phone": false }
+    { "anchor": "femur", "name": "femur", "phone": true },
+    { "anchor": "patella", "name": "patella", "phone": true },
+    { "anchor": "tibia", "name": "tibia", "phone": true },
+    { "anchor": "fibula", "name": "fibula", "phone": false },
+    { "anchor": "tarsals", "name": "tarsals", "phone": false },
+    { "anchor": "metatarsals", "name": "metatarsals", "phone": false },
+    { "anchor": "phalanges", "name": "toePhalanges", "phone": false }
   ]
 }

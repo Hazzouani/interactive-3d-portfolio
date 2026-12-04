@@ -88,9 +88,10 @@ export const getPart = (id) => parts.find((p) => p.id === id);
 export const getSkills = (partId) => skills.filter((s) => !partId || s.part === partId);
 /** A skill's display name: the locale's version if it has one ("ERD design" → "ERD-ontwerp"), else the name in the data. */
 export const skillName = (skill) => maybe(`skills.names.${skill.id}`) ?? skill.name;
-/** The bone labels a section shows when it opens (F-05), in order: { anchor, text, phone }.
- *  anchor names the label marker in skeleton.glb; text is the key under bones.* in the
- *  locale files. On phones only the ones marked `phone` (F-05 Q3).
+/** The bone labels a section shows when it opens (F-05), in order: { anchor, name, phone }.
+ *  anchor names the label marker in skeleton.glb; name is the bone's name under
+ *  bones.names.*; the label's own text, something about Hicham, is
+ *  bones.texts.<section>.<anchor> (DEC-087). On phones only the ones marked `phone`.
  * @param {string} partId
  * @param {{ phone?: boolean }} [options]
  */
@@ -178,7 +179,10 @@ export function validateContent(data = { site, parts, skills, projects, locales,
     for (const p of data.projects) if (!dict.projects?.[p.id]?.line) errors.push(`${code}: missing line for project ${p.id}`);
     for (const [part, labels] of Object.entries(data.bones ?? {})) {
       if (part.startsWith('_')) continue;
-      for (const b of labels) if (!dict.bones?.[b.text]) errors.push(`${code}: missing bone name ${b.text} (${part})`);
+      for (const b of labels) {
+        if (!dict.bones?.names?.[b.name]) errors.push(`${code}: missing bone name ${b.name} (${part})`);
+        if (!dict.bones?.texts?.[part]?.[b.anchor]) errors.push(`${code}: missing bone text ${part}.${b.anchor}`);
+      }
     }
   }
   for (const part of Object.keys(data.bones ?? {})) if (!part.startsWith('_') && !partIds.has(part)) errors.push(`bones: unknown part ${part}`);

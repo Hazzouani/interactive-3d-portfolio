@@ -59,11 +59,12 @@ export function createCallouts(stage, doc = document) {
   };
 
   const fill = (item) => {
-    const { number, name, chip, onChip, variant } = item.data;
+    const { number, name, chip, onChip, variant, prefix } = item.data;
     item.label.classList.toggle('callout--bone', variant === 'bone');
     item.line.classList.toggle('callouts__line--bone', variant === 'bone');
     item.label.replaceChildren();
     if (number) { const n = doc.createElement('span'); n.className = 'callout__number'; n.textContent = `${number} —`; item.label.append(n); }
+    if (prefix) { const b = doc.createElement('span'); b.className = 'callout__prefix'; b.textContent = `${prefix} ·`; item.label.append(b); }
     const t = doc.createElement('span'); t.className = 'callout__name'; t.textContent = name; item.label.append(t);
     if (chip) {
       const b = doc.createElement('button'); b.type = 'button'; b.className = 'callout__chip'; b.textContent = chip;
@@ -95,8 +96,12 @@ export function createCallouts(stage, doc = document) {
         return { side, knee, end, x: side > 0 ? end.x + 8 : end.x - 8 - w };
       };
       let s = shape(item.data.side ?? (p.x >= mid.x ? 1 : -1));
-      // A label that would run under the panel goes to the other side (T09.3).
-      if (s.side > 0 && s.x + w > limit - 8) s = shape(-1);
+      // A label that would run under the panel goes to the other side (T09.3). A bone
+      // label first tries a shorter line, so long (Dutch) labels stay beside the bone.
+      const over = s.x + w - (limit - 8);
+      if (s.side > 0 && over > 0) {
+        if (bone && s.end.x - over >= s.knee.x + 12) { s.end.x -= over; s.x -= over; } else s = shape(-1);
+      }
       placed.push({ item, p, w, s, bone });
     }
     // Where bone labels show (F-05), every label on that side is spread with them, the
@@ -131,7 +136,7 @@ export function createCallouts(stage, doc = document) {
   stage.onFrame(layout);
 
   return {
-    /** list: [{ key, anchor: () => Vector3, number, name, chip?, onChip?, side?, variant? }] (variant 'bone': F-05) */
+    /** list: [{ key, anchor: () => Vector3, number, name, prefix?, chip?, onChip?, side?, variant? }] (variant 'bone' and prefix: F-05) */
     set(list) {
       const keep = new Set(list.map((d) => d.key));
       for (const [key, item] of items) {

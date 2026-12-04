@@ -30,25 +30,73 @@
     "newTab": "(opens in a new tab)"
   },
   "bones": {
-    "skull": "Skull",
-    "mandible": "Mandible",
-    "spine": "Spine",
-    "ribCage": "Rib cage",
-    "sternum": "Sternum",
-    "pelvis": "Pelvis",
-    "humerus": "Humerus",
-    "radius": "Radius",
-    "ulna": "Ulna",
-    "carpals": "Carpals",
-    "metacarpals": "Metacarpals",
-    "fingerPhalanges": "Phalanges",
-    "femur": "Femur",
-    "patella": "Patella",
-    "tibia": "Tibia",
-    "fibula": "Fibula",
-    "tarsals": "Tarsals",
-    "metatarsals": "Metatarsals",
-    "toePhalanges": "Phalanges"
+    "names": {
+      "skull": "Skull",
+      "mandible": "Mandible",
+      "spine": "Spine",
+      "ribCage": "Rib cage",
+      "sternum": "Sternum",
+      "pelvis": "Pelvis",
+      "humerus": "Humerus",
+      "radius": "Radius",
+      "ulna": "Ulna",
+      "carpals": "Carpals",
+      "metacarpals": "Metacarpals",
+      "fingerPhalanges": "Phalanges",
+      "femur": "Femur",
+      "patella": "Patella",
+      "tibia": "Tibia",
+      "fibula": "Fibula",
+      "tarsals": "Tarsals",
+      "metatarsals": "Metatarsals",
+      "toePhalanges": "Phalanges"
+    },
+    "texts": {
+      "brain": {
+        "skull": "Proving doubters wrong",
+        "mandible": "Too-big projects, made to work"
+      },
+      "torso": {
+        "spine": "Never stop improving",
+        "ribCage": "3D, AI and new tech",
+        "sternum": "Tech, creativity and ambition",
+        "pelvis": "Self-taught by building"
+      },
+      "leftArm": {
+        "humerus": "Creative problem-solving",
+        "radius": "Learning new tools fast",
+        "ulna": "Technical meets creative",
+        "carpals": "Long walks, fresh ideas",
+        "metacarpals": "Blender and Claude Code",
+        "phalanges": "Perfectionist about details"
+      },
+      "rightArm": {
+        "humerus": "Proudest: the Laser Puzzle",
+        "radius": "Ideas while falling asleep",
+        "ulna": "Clear vision, small steps",
+        "carpals": "Analyse, experiment, adjust",
+        "metacarpals": "My own 3D models in games",
+        "phalanges": "Signed HAZZ"
+      },
+      "leftLeg": {
+        "femur": "Building the logic",
+        "patella": "Test, Git, fix early",
+        "tibia": "Mostly C#",
+        "fibula": "JS, JSON, PHP and MySQL",
+        "tarsals": "A clear roadmap first",
+        "metatarsals": "Most important parts first",
+        "phalanges": "Simple, structured, tested"
+      },
+      "rightLeg": {
+        "femur": "Interactive, visual design",
+        "patella": "Tested on desktop and mobile",
+        "tibia": "Mostly JavaScript",
+        "fibula": "HTML and CSS",
+        "tarsals": "Design and prototype first",
+        "metatarsals": "Next: 3D web with Three.js",
+        "phalanges": "Clean, clear layouts"
+      }
+    }
   },
   "credits": {
     "brain": "3D brain model:",

@@ -98,11 +98,12 @@ export function createInteraction({ stage, registry, store, camera, outline, onP
         list.push(calloutFor(state.hovered));
       }
     }
-    // Bone names once the selected part has fully opened (F-05); fewer on phones.
+    // Bone labels once the selected part has fully opened (F-05): the bone's name, then
+    // something about Hicham (DEC-087); the first three on phones.
     if (state.mode === 'selected' && reveal.isOpen(state.selected)) {
       for (const label of getBoneLabels(state.selected, { phone: stage.size.width < 768 })) {
         const node = reveal.labelAnchor(state.selected, label.anchor);
-        if (node) list.push({ key: `bone:${label.text}`, anchor: () => node.getWorldPosition(new THREE.Vector3()), name: t(`bones.${label.text}`), variant: 'bone' });
+        if (node) list.push({ key: `bone:${label.anchor}`, anchor: () => node.getWorldPosition(new THREE.Vector3()), prefix: t(`bones.names.${label.name}`), name: t(`bones.texts.${state.selected}.${label.anchor}`), variant: 'bone' });
       }
     }
     if (state.selected === 'rightArm' && (state.project || hoveredProject)) {
