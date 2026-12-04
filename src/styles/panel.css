@@ -27,12 +27,13 @@
   transition: transform var(--dur-panel) var(--ease-out), visibility 0s;
 }
 @media (min-width: 768px) and (max-width: 1023px) { .panel { left: 50vw; width: auto; } }
-/* Phones (DEC-046): a floating card with a margin all round, 60% of the screen high;
+/* Phones (DEC-046): a floating card with a margin all round, 50% of the screen high
+   (60% until F-05: a bit smaller, so the opened part and its bones show bigger, DEC-093);
    the content scrolls inside and the figure is framed above it. The 01–06 bar
    steps aside while it's open (the card's own ← → take its place). */
 @media (max-width: 767px) {
   .panel {
-    top: auto; right: 12px; bottom: var(--margin); left: 12px; width: auto; height: 60%;
+    top: auto; right: 12px; bottom: var(--margin); left: 12px; width: auto; height: 50%;
     transform: translateY(calc(100% + var(--margin) + 16px));
   }
   .panel.is-open { transform: none; }
